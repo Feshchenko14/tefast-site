@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Материнська картка з варіантами за партномером — макет TEFAST</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--y:#FFDE01;--y-d:#EBCA00;--y-s:#FFF8C2;--ink:#29282D;--si:#C0C0C0;--si-l:#E6E6E8;--soft:#F3F3F4;--mut:#6B6A72;--ok:#1B7F3B;--ok-bg:#E4F5EA;--bad:#B3261E;--bad-bg:#FCE8E6;--hf:'Unbounded',system-ui,sans-serif;--bf:'Inter',system-ui,sans-serif;--ease:cubic-bezier(.22,1,.36,1)}
+*{box-sizing:border-box;margin:0}
+body{font:15px/1.55 var(--bf);color:var(--ink);background:#EDEDEF;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;cursor:pointer}ul{list-style:none;padding:0}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px;border-radius:6px}
+h1,h2,h3,h4{font-family:var(--hf);font-weight:600;letter-spacing:-.02em;line-height:1.15}
+.board{max-width:1240px;margin:0 auto;padding:32px 24px 96px;display:grid;gap:56px}
+.intro{display:grid;gap:14px}
+.intro h1{font-size:clamp(26px,3.2vw,40px)}
+.intro p{max-width:760px;color:#46454c}
+.intro .tag{display:inline-block;background:var(--y);font:600 12px var(--bf);letter-spacing:.08em;text-transform:uppercase;padding:5px 11px;border-radius:99px;width:max-content}
+.toc{display:flex;gap:8px;flex-wrap:wrap}
+.toc a{background:#fff;border:1.5px solid var(--si-l);border-radius:10px;padding:7px 13px;font-weight:600;font-size:13px;transition:border-color .16s,background .16s}
+.toc a:hover{border-color:var(--ink);background:var(--y-s)}
+.sec{display:grid;gap:18px;scroll-margin-top:16px}
+.sec>h2{font-size:22px;display:flex;gap:12px;align-items:center}
+.sec>h2 b{background:var(--ink);color:var(--y);border-radius:8px;padding:3px 9px;font-size:14px}
+.sec>p.lead{color:#46454c;max-width:820px}
+.frame{background:#fff;border-radius:20px;padding:28px;box-shadow:0 1px 0 rgba(0,0,0,.04),0 20px 40px -32px rgba(0,0,0,.4);overflow:hidden}
+.cap{font:600 12px var(--bf);letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin-bottom:14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cap em{font-style:normal;background:var(--soft);padding:3px 8px;border-radius:6px;letter-spacing:0;text-transform:none;font-weight:500}
+.note{background:var(--y-s);border-left:5px solid var(--y);border-radius:0 12px 12px 0;padding:12px 16px;font-size:14px;max-width:860px}
+.note b{font-weight:600}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 22px;border-radius:12px;font-weight:600;border:0;transition:transform .15s var(--ease),background .15s,border-color .15s}
+.btn:active{transform:scale(.97)}
+.btn-y{background:var(--y)}.btn-y:hover{background:var(--y-d)}
+.btn-d{background:var(--ink);color:#fff}.btn-d:hover{background:#000}
+.btn-l{background:#fff;border:1.5px solid var(--si)}.btn-l:hover{border-color:var(--ink)}
+.btn[disabled]{background:var(--si-l);color:var(--mut);cursor:not-allowed}
+/* URL bar */
+.urlbar{display:flex;align-items:center;gap:8px;background:var(--soft);border-radius:10px;padding:7px 12px;font:12.5px ui-monospace,Menlo,monospace;color:#46454c;margin-bottom:16px;overflow:hidden;white-space:nowrap}
+.urlbar i{width:8px;height:8px;border-radius:50%;background:var(--ok);flex:none}
+.urlbar b{color:var(--ink);font-weight:600;background:var(--y-s);padding:1px 4px;border-radius:4px;transition:background .3s}
+/* state switcher */
+.sw{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
+.sw button{border:1.5px solid var(--si-l);background:#fff;border-radius:10px;padding:8px 13px;font-weight:600;font-size:13px;transition:all .16s}
+.sw button:hover{border-color:var(--ink)}.sw button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+/* product card (page) */
+.pd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:36px}
+.gal{display:grid;gap:10px;align-content:start}
+.gmain{aspect-ratio:1/.86;border-radius:18px;background:var(--soft);display:grid;place-items:center;position:relative;overflow:hidden}
+.gmain svg{width:62%;height:auto}
+.gmain .badge{position:absolute;left:14px;top:14px}
+.gth{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.gth span{aspect-ratio:1;border-radius:12px;background:var(--soft);border:2px solid transparent;display:grid;place-items:center}
+.gth span.on{border-color:var(--ink)}
+.gth svg{width:56%}
+.badge{background:var(--y);font:700 11px var(--bf);letter-spacing:.08em;padding:5px 10px;border-radius:99px;text-transform:uppercase}
+.badge.dk{background:var(--ink);color:var(--y)}
+.pinfo{display:grid;gap:14px;align-content:start;min-width:0}
+.pinfo h1{font-size:clamp(20px,2.2vw,28px)}
+.crumbs{display:flex;gap:7px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-bottom:16px}
+.crumbs a:hover{color:var(--ink);text-decoration:underline}
+.meta{display:flex;gap:8px 16px;flex-wrap:wrap;color:var(--mut);font-size:13.5px}
+.meta b{color:var(--ink);font-weight:600}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tags span{background:var(--soft);border-radius:8px;padding:4px 10px;font-size:13px;font-weight:500}
+.stock{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:14px;color:var(--ok)}
+.stock::before{content:"";width:9px;height:9px;border-radius:50%;background:currentColor}
+.stock.no{color:var(--bad)}
+.price{display:flex;align-items:baseline;gap:12px}
+.price b{font:600 30px var(--hf);letter-spacing:-.02em;transition:opacity .2s}
+.price small{color:var(--mut);font-size:13px}
+/* variants block */
+.vb{border:1.5px solid var(--si-l);border-radius:16px;padding:16px;display:grid;gap:12px;background:#FCFCFC}
+.vb .hd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.vb .hd h4{font:600 14px var(--bf);letter-spacing:0}
+.vb .hd span{color:var(--mut);font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative;border:1.5px solid var(--si);background:#fff;border-radius:11px;min-height:40px;padding:0 14px;font:600 14px ui-monospace,Menlo,monospace;letter-spacing:-.01em;transition:border-color .15s,background .15s,transform .12s var(--ease),box-shadow .15s}
+.chip:hover{border-color:var(--ink)}
+.chip:active{transform:scale(.96)}
+.chip.on{background:var(--y);border-color:var(--ink);box-shadow:0 0 0 3px rgba(255,222,1,.45)}
+.chip.out{color:var(--mut);border-style:dashed;background:var(--soft)}
+.chip.out.on{background:#fff;color:var(--ink)}
+.chip.hit::after{content:"★";position:absolute;right:-5px;top:-8px;background:var(--ink);color:var(--y);border-radius:99px;font:11px/18px var(--bf);width:18px;height:18px;text-align:center}
+.chips.fold .chip.x{display:none}
+.more{justify-self:start;background:none;border:0;font-weight:600;font-size:14px;text-decoration:underline;text-underline-offset:3px;padding:4px 0}
+.hint{display:flex;gap:9px;align-items:flex-start;font-size:13px;color:#46454c;background:#fff;border-radius:10px;padding:10px 12px;border:1px solid var(--si-l)}
+.hint svg{width:18px;height:18px;flex:none;margin-top:1px}
+.hint a{font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.nudge{color:var(--bad);font-weight:600;font-size:13.5px}
+.analog{display:flex;align-items:center;gap:12px;border:1.5px dashed var(--si);border-radius:14px;padding:12px 14px;transition:border-color .15s,background .15s}
+.analog:hover{border-color:var(--ink);background:var(--soft)}
+.analog .th{width:46px;height:46px;border-radius:10px;background:var(--soft);display:grid;place-items:center;flex:none}
+.analog .th svg{width:30px}
+.analog small{display:block;color:var(--mut);font-size:12.5px}
+.analog b{display:block;font-weight:600;font-size:14px}
+.analog .go{margin-left:auto;font-weight:600;white-space:nowrap}
+.buy{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.qty{display:flex;align-items:center;border:1.5px solid var(--si);border-radius:12px;overflow:hidden}
+.qty button{width:40px;height:44px;border:0;background:#fff;font-size:18px}
+.qty button:hover{background:var(--soft)}
+.qty span{min-width:42px;text-align:center;font-weight:600}
+.oneclick{display:flex;gap:8px;flex-wrap:wrap}
+.pnote{font-size:12.5px;color:var(--mut)}
+.tabs{display:flex;gap:4px;border-bottom:1.5px solid var(--si-l);margin-top:22px;overflow:auto}
+.tabs span{padding:10px 14px;font-weight:600;color:var(--mut);white-space:nowrap}
+.tabs span.on{color:var(--ink);box-shadow:inset 0 -3px 0 var(--y)}
+.compat{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.compat span{border:1.5px solid var(--si-l);border-radius:10px;padding:7px 12px;font-weight:500}
+.compat span.y{background:var(--y-s);border-color:var(--y);font-weight:600}
+.faq{display:grid;gap:8px;margin-top:14px}
+.faq div{border:1.5px solid var(--si-l);border-radius:12px;padding:11px 14px;display:flex;justify-content:space-between;gap:10px;font-weight:500}
+.faq div::after{content:"+";font-weight:600}
+/* grid */
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.pg{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.pc{border:1.5px solid var(--si-l);border-radius:16px;overflow:hidden;background:#fff;display:grid;grid-template-rows:auto 1fr;transition:border-color .15s,transform .15s var(--ease)}
+.pc:hover{border-color:var(--ink);transform:translateY(-2px)}
+.pc .im{aspect-ratio:1/.8;background:var(--soft);display:grid;place-items:center;position:relative}
+.pc .im svg{width:52%}
+.pc .im .badge{position:absolute;left:10px;top:10px}
+.pc .bd{padding:11px 12px 13px;display:grid;gap:5px;align-content:start}
+.pc h5{font:600 13.5px/1.3 var(--bf)}
+.pc .st{font-size:12.5px;color:var(--mut)}
+.pc .pr{display:flex;justify-content:space-between;align-items:center;margin-top:3px}
+.pc .pr b{font:600 15px var(--hf)}
+.pc .pr i{font-style:normal;background:var(--soft);border-radius:8px;padding:3px 8px;font-size:12px;font-weight:600}
+.pc.dupe{opacity:.8}
+.pc.mother{border-color:var(--ink);box-shadow:0 0 0 3px var(--y)}
+.pc .vcount{display:inline-flex;gap:6px;align-items:center;font-size:12.5px;font-weight:600;background:var(--y-s);border-radius:8px;padding:3px 8px;width:max-content}
+.pc .pn{font:600 12px ui-monospace,Menlo,monospace;color:var(--mut)}
+.bad-tag,.ok-tag{font:700 11px var(--bf);letter-spacing:.06em;text-transform:uppercase;padding:4px 9px;border-radius:99px}
+.bad-tag{background:var(--bad-bg);color:var(--bad)}.ok-tag{background:var(--ok-bg);color:var(--ok)}
+.h3row{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.h3row h3{font-size:15px}
+/* previews */
+.prev{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.pop{border:1.5px solid var(--si-l);border-radius:16px;padding:12px;display:grid;gap:8px;background:#fff;box-shadow:0 18px 30px -22px rgba(0,0,0,.45)}
+.pop .row{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;padding:6px;border-radius:10px}
+.pop .row:first-of-type{background:var(--soft)}
+.pop .row .th{width:44px;height:44px;border-radius:9px;background:var(--soft);display:grid;place-items:center}
+.pop .row .th svg{width:28px}
+.pop .row b{display:block;font-weight:600;font-size:13.5px;line-height:1.3}
+.pop .row small{color:var(--mut);font-size:12px}
+.pop .row .p{font-weight:600;font-size:13.5px;white-space:nowrap}
+.pop .srch{display:flex;align-items:center;gap:8px;border:1.5px solid var(--ink);border-radius:10px;padding:8px 11px;font-weight:500}
+.pop .srch mark{background:var(--y);padding:0 2px;border-radius:3px}
+.pop .grp{font:600 11px var(--bf);letter-spacing:.08em;color:var(--mut);text-transform:uppercase;padding:4px 6px 0}
+.pop .via{font-size:12px;color:var(--mut);padding:0 6px}
+.pop .via b{display:inline;font:600 12px ui-monospace,Menlo,monospace;color:var(--ink)}
+/* phones */
+.phones{display:flex;gap:28px;flex-wrap:wrap;justify-content:center;background:#E3E3E6}
+.ph{width:340px;height:700px;border-radius:38px;background:#fff;border:9px solid var(--ink);overflow:hidden;position:relative;display:flex;flex-direction:column}
+.ph .sc{flex:1;overflow:auto;padding:14px 14px 96px;display:grid;gap:12px;align-content:start;scrollbar-width:none}
+.ph .sc::-webkit-scrollbar{display:none}
+.ph .top{height:46px;background:var(--y);display:flex;align-items:center;justify-content:space-between;padding:0 14px;font:700 15px var(--hf);flex:none}
+.ph .gmain{aspect-ratio:1/.72}
+.ph h1{font-size:19px}
+.ph .price b{font-size:24px}
+.ph .chip{min-height:38px;padding:0 11px;font-size:13px}
+.sbar{position:absolute;left:0;right:0;bottom:0;background:#fff;border-top:1.5px solid var(--si-l);padding:10px 12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 -10px 24px -18px rgba(0,0,0,.5)}
+.sbar b{font:600 17px var(--hf);display:block;line-height:1.1}
+.sbar small{color:var(--mut);font:11.5px ui-monospace,Menlo,monospace}
+.sbar .btn{flex:1}
+.sheet{position:absolute;inset:0;background:rgba(41,40,45,.55);display:flex;align-items:flex-end}
+.sheet>div{background:#fff;width:100%;border-radius:22px 22px 0 0;padding:14px 14px 18px;display:grid;gap:10px;max-height:78%}
+.sheet .grab{width:42px;height:5px;border-radius:9px;background:var(--si);justify-self:center}
+.sheet .list{display:grid;gap:6px;overflow:auto}
+.sheet .opt{display:flex;justify-content:space-between;align-items:center;border:1.5px solid var(--si-l);border-radius:12px;padding:11px 13px;font:600 14px ui-monospace,Menlo,monospace}
+.sheet .opt.on{background:var(--y);border-color:var(--ink)}
+.sheet .opt small{font:500 12px var(--bf);color:var(--mut)}
+/* decisions */
+.dec{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.dec div{background:#fff;border-radius:16px;padding:18px;display:grid;gap:6px;align-content:start}
+.dec h4{font-size:14px}
+.dec p{font-size:14px;color:#46454c}
+.dec .rec{display:inline-block;background:var(--ok-bg);color:var(--ok);font-weight:600;font-size:12px;padding:2px 8px;border-radius:6px;width:max-content}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th,.tbl td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--si-l);vertical-align:top}
+.tbl th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.tbl code{font:12.5px ui-monospace,Menlo,monospace;background:var(--soft);padding:1px 6px;border-radius:5px}
+.leg{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:12px}
+.leg span{display:inline-flex;align-items:center;gap:7px}
+.leg i{width:22px;height:14px;border-radius:5px;display:inline-block;border:1.5px solid var(--si);background:#fff}
+@media(max-width:1000px){.pd,.cmp,.prev,.dec{grid-template-columns:1fr}.pg{grid-template-columns:repeat(2,1fr)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="sb" viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="#3A393F"/><circle cx="60" cy="60" r="40" fill="#55545B"/><circle cx="60" cy="60" r="27" fill="#2B2A2F"/><circle cx="60" cy="60" r="15" fill="#C0C0C0"/><circle cx="60" cy="60" r="7" fill="#29282D"/><path d="M22 60a38 38 0 0 1 14-29" stroke="#8a8991" stroke-width="3" fill="none" stroke-linecap="round" opacity=".6"/></symbol>
+<symbol id="sb2" viewBox="0 0 120 120"><rect x="12" y="34" width="96" height="52" rx="26" fill="#3A393F"/><circle cx="38" cy="60" r="14" fill="#C0C0C0"/><circle cx="38" cy="60" r="6" fill="#29282D"/><circle cx="82" cy="60" r="14" fill="#C0C0C0"/><circle cx="82" cy="60" r="6" fill="#29282D"/></symbol>
+<symbol id="inf" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v6M12 7.5v.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+</defs></svg>
+
+<div class="board">
+<header class="intro">
+ <span class="tag">Макет за ТЗ · прототип</span>
+ <h1>Материнська картка товару з варіантами за партномером</h1>
+ <p>Одна деталь, десять партномерів, один залишок. У сітці каталогу — одна картка; партномери вибираються всередині неї, кожен варіант має власний URL і відкривається повноцінною сторінкою. Усі партномери, коди, ціни й залишки умовні; фото — заглушка.</p>
+ <nav class="toc" aria-label="Розділи макета">
+  <a href="#s1">1 · Сітка каталогу</a><a href="#s2">2 · Материнська картка</a><a href="#s3">3 · Сторінка варіанта</a><a href="#s4">4 · Превью і пошук</a><a href="#s5">5 · Мобільна версія</a><a href="#s6">6 · Без варіантів</a><a href="#s7">7 · Відкриті питання</a><a href="#s8">8 · Для розробників</a>
+ </nav>
+</header>
+
+<!-- 1 -->
+<section class="sec" id="s1"><h2><b>1</b>Сітка каталогу: один товар замість десяти</h2>
+ <div class="cmp">
+  <div class="frame"><div class="cap"><span class="bad-tag">Зараз</span>10 дублів однієї деталі <em>показано 6</em></div>
+   <div class="pg" id="gridBefore"></div></div>
+  <div class="frame"><div class="cap"><span class="ok-tag">Стало</span>Одна материнська картка</div>
+   <div class="pg" id="gridAfter"></div>
+   <p class="pnote" style="margin-top:14px">У сітці: назва деталі й стан, без партномера та внутрішнього коду. Бейдж «10 партномерів» веде на материнську картку, а не на конкретний варіант.</p></div>
+ </div>
+</section>
+
+<!-- 2 -->
+<section class="sec" id="s2"><h2><b>2</b>Материнська картка: стани блоку вибору</h2>
+ <p class="lead">Перемикайте стани нижче. Чипи клікабельні: зміна варіанта оновлює партномер, внутрішній код, ціну й адресу сторінки без повного перезавантаження.</p>
+ <div class="frame">
+  <div class="sw" id="sw" role="tablist" aria-label="Стани картки"></div>
+  <div id="stage"></div>
+ </div>
+</section>
+
+<!-- 3 -->
+<section class="sec" id="s3"><h2><b>3</b>Сторінка варіанта (не в сітці)</h2>
+ <p class="lead">Повноцінна картка з власним URL і партномером у назві. Ведення назад — через крихти й посилання «Усі партномери цієї деталі». Блок вибору тут згорнутий до компактного вигляду.</p>
+ <div class="frame" id="variantPage"></div>
+</section>
+
+<!-- 4 -->
+<section class="sec" id="s4"><h2><b>4</b>Що показується замість партномера: превью, пошук, кошик</h2>
+ <div class="frame"><div class="prev" id="prev"></div></div>
+</section>
+
+<!-- 5 -->
+<section class="sec" id="s5"><h2><b>5</b>Мобільна версія</h2>
+ <p class="lead">Блок варіантів тримається над кнопкою «Купити», кнопка закріплена знизу. При 10+ партномерах ряд обрізається, а повний список відкривається нижньою шторкою.</p>
+ <div class="frame phones" id="phones"></div>
+</section>
+
+<!-- 6 -->
+<section class="sec" id="s6"><h2><b>6</b>Товар без варіантів (≈1000 позицій) — як зараз</h2>
+ <div class="frame"><div class="cap">Блоку немає, артикул у шапці картки</div><div id="plain"></div></div>
+</section>
+
+<!-- 7 -->
+<section class="sec" id="s7"><h2><b>7</b>Відкриті питання: пропозиція за замовчуванням</h2>
+ <div class="dec">
+  <div><h4>1. Своя ціна або фото в варіанта</h4><span class="rec">Пропозиція</span><p>Фото й опис — завжди від материнської. Своя ціна дозволена: при виборі такого варіанта ціна змінюється, а на чипі з відмінною ціною з'являється різниця («+120 ₴»). Якщо ціни різні — у сітці «від 1 450 ₴».</p></div>
+  <div><h4>2. Варіант за замовчуванням</h4><span class="rec">Пропозиція</span><p>Найходовіший за продажами за 90 днів (★ на чипі); якщо його немає в наявності — перший у наявності за порядком. Останній вибраний запам'ятовується в браузері. Із прямого посилання на варіант відкривається саме він.</p></div>
+  <div><h4>3. Sitemap і внутрішній пошук</h4><span class="rec">Пропозиція</span><p>У sitemap обидва типи сторінок, кожна з canonical на себе. У внутрішньому пошуку за партномером — варіант (з підписом «варіант деталі …»), за назвою — тільки материнська, щоб не повторювати дублі.</p></div>
+  <div><h4>4. Оригінал і аналог в одній деталі</h4><span class="rec">Пропозиція</span><p>Це різні стани, а отже різні материнські картки. Аналог показуємо окремим посиланням під блоком вибору, не змішуючи чипи; на аналозі так само є зворотне посилання на оригінал.</p></div>
+ </div>
+</section>
+
+<!-- 8 -->
+<section class="sec" id="s8"><h2><b>8</b>Для технічного спеціаліста: що рухається при виборі варіанта</h2>
+ <div class="frame"><table class="tbl">
+  <tr><th>Що</th><th>Поведінка</th></tr>
+  <tr><td>URL</td><td><code>history.replaceState</code> на адресу варіанта; материнська — <code>/p/silentblok-plavayuchyi-model-3-novyi-oryhinal</code>, варіант — <code>…/1044185-00-a</code>. Сторінка не перезавантажується.</td></tr>
+  <tr><td>Дані кошика</td><td>У кошик іде <code>variant_id</code>, партномер і ціна варіанта; ліміт кількості ≈ 5000, без жорстких обмежень.</td></tr>
+  <tr><td>Залишок</td><td>Один на всю материнську: береться з позиції CRM, з якої йде списання, показується однаково на всіх чипах.</td></tr>
+  <tr><td>SEO</td><td>У кожного варіанта свій title/description з партномером, canonical на себе; материнська збирає загальний запит. Розмітка <code>ProductGroup</code> + <code>hasVariant</code>, <code>variesBy: partNumber</code>.</td></tr>
+  <tr><td>Prom.ua</td><td>Кожен варіант вивантажується окремим товаром зі своїм партномером; материнська не вивантажується.</td></tr>
+ </table></div>
+</section>
+</div>
+
+<script>
+(()=>{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const money=n=>n.toLocaleString('uk-UA').replace(/ /g,' ')+' ₴';
+const NAME='Сайлентблок плавающий Tesla Model 3';
+const COND='Новий оригінал';
+const SLUG='silentblok-plavayuchyi-model-3-novyi-oryhinal';
+const PNS=['1044185-00-A','1044185-00-B','1075362-00-A','1075362-00-B','1044186-00-A','1124431-00-A','1124431-00-B','1090725-00-A','1090725-00-C','1131203-00-A'];
+const V=PNS.map((pn,i)=>({pn,code:'TF-'+String(40210+i*7),price:i===9?1570:1450,hit:i===1}));
+const STOCK=970;
+const IMG=(c='sb')=>`<svg viewBox="0 0 120 120"><use href="#${c}"/></svg>`;
+const ICON=`<svg><use href="#inf"/></svg>`;
+const BASE='tefast.ua/p/';
+
+/* ---------- 1. grids ---------- */
+$('#gridBefore').innerHTML=V.slice(0,6).map(v=>`<a class="pc dupe"><div class="im">${IMG()}</div><div class="bd"><h5>${NAME}, ${COND}</h5><span class="pn">${v.pn}</span><div class="pr"><b>${money(v.price)}</b><i>${STOCK} шт.</i></div></div></a>`).join('');
+const other=(n,s,p,i)=>`<a class="pc"><div class="im">${IMG(i)}</div><div class="bd"><h5>${n}</h5><span class="st">${s}</span><div class="pr"><b>${money(p)}</b><i>В наявності</i></div></div></a>`;
+$('#gridAfter').innerHTML=`<a class="pc mother"><div class="im"><span class="badge dk">Хіт</span>${IMG()}</div><div class="bd"><h5>${NAME}</h5><span class="st">${COND}</span><span class="vcount">10 партномерів</span><div class="pr"><b>${money(1450)}</b><i>${STOCK} шт.</i></div></div></a>`
+ +other('Сайлентблок задній Tesla Model Y','Новий аналог',980,'sb2')+other('Важіль підвіски Tesla Model 3','Б/в оригінал',2200,'sb2')
+ +other('Втулка стабілізатора Model S','Новий оригінал',340,'sb')+other('Опора амортизатора Model Y','Новий оригінал',1820,'sb')+other('Кронштейн підрамника Model 3','Новий аналог',760,'sb2');
+
+/* ---------- common blocks ---------- */
+const gal=()=>`<div class="gal"><div class="gmain"><span class="badge dk">Хіт</span>${IMG()}</div><div class="gth"><span class="on">${IMG()}</span><span>${IMG('sb2')}</span><span>${IMG()}</span><span>${IMG('sb2')}</span></div><p class="pnote">Фото-заглушка. Фото й опис завжди від материнської картки.</p></div>`;
+const tabs=(c)=>`<div class="tabs"><span class="on">Опис</span><span>Характеристики</span><span>Сумісність</span><span>Доставка</span></div>
+<div class="compat"><span class="y">Model 3 · 2018–2023 ✓</span><span>Model Y</span><span>Model S</span></div>
+<div class="faq"><div>Чи потрібна розвальцювання після заміни?</div><div>Чим відрізняється оригінал від аналога?</div></div>`;
+
+function chips(list,sel,opts={}){
+ const {fold=false,outSet=[],hit=true}=opts;
+ return `<div class="chips${fold?' fold':''}" role="radiogroup" aria-label="Партномер">`+list.map((v,i)=>{
+  const out=outSet.includes(v.pn);
+  return `<button type="button" role="radio" aria-checked="${v.pn===sel}" class="chip${v.pn===sel?' on':''}${out?' out':''}${v.hit&&hit?' hit':''}${fold&&i>=5?' x':''}" data-pn="${v.pn}" ${v.hit&&hit?'title="Найпопулярніший"':''}>${v.pn}</button>`}).join('')+`</div>`;
+}
+function vblock(list,sel,opts={}){
+ const {fold=false,none=false,priceDiff=false}=opts;
+ const n=list.length;
+ return `<div class="vb">
+  <div class="hd"><h4>Виберіть партномер</h4><span>${n} ${n<5?'варіанти':'варіантів'} · ціна та залишок однакові${priceDiff?', крім одного':''}</span></div>
+  ${chips(list,sel,opts)}
+  ${none?`<p class="nudge">Оберіть партномер, щоб додати в кошик</p>`:''}
+  ${fold&&n>5?`<button class="more" type="button" data-more>Показати всі ${n}</button>`:''}
+  <div class="hint">${ICON}<span>Ця деталь підходить і під інші партномери зі списку. Ваш партномер не знайшли? <a href="#compat">Перевірити сумісність</a></span></div>
+ </div>`;
+}
+const analog=`<a class="analog" href="#"><span class="th">${IMG('sb2')}</span><span><small>Є аналог цієї деталі</small><b>Сайлентблок плавающий Model 3 · Новий аналог</b></span><span class="go">Від 980 ₴ →</span></a>`;
+function info(o){
+ const {variants=V,sel=V[1].pn,stock=STOCK,fold=false,none=false,outSet=[],h1=NAME,showUrl=true,single=false}=o;
+ const v=variants.find(x=>x.pn===sel);
+ const inStock=stock>0&&!outSet.includes(sel);
+ const pricePrefix=none?'<small>від</small>':'';
+ const price=none?Math.min(...variants.map(x=>x.price)):(v?v.price:1450);
+ return `<div class="pinfo">
+  <h1 data-h1>${h1}</h1>
+  <div class="tags"><span>Оригінал</span><span>Новий</span><span>Model 3</span></div>
+  <div class="meta"><span>Партномер: <b data-pn>${v?v.pn:'—'}</b></span><span>Внутрішній код: <b data-code>${v?v.code:'—'}</b></span></div>
+  <span class="stock${inStock?'':' no'}">${none?`В наявності · ${stock} шт.`:inStock?`В наявності · ${stock} шт. на складі`:'Немає в наявності'}</span>
+  <div class="price">${pricePrefix}<b data-price>${money(price)}</b></div>
+  ${vblock(variants,none?null:sel,{fold,none,outSet,priceDiff:variants.some(x=>x.price!==1450)})}
+  ${analog}
+  <div class="buy"><div class="qty"><button type="button" aria-label="Менше">−</button><span>1</span><button type="button" aria-label="Більше">+</button></div>
+   ${none?`<button class="btn btn-y" disabled>Оберіть партномер</button>`:inStock?`<button class="btn btn-y">Додати в кошик</button><button class="btn btn-d">Купити в 1 клік</button>`:`<button class="btn btn-d">Повідомити про наявність</button>`}</div>
+  ${!inStock&&!none?`<p class="pnote">Партномер ${v.pn} зараз недоступний. Інші партномери цієї деталі теж без залишку, бо залишок спільний. Ми напишемо, коли деталь з'явиться.</p>`:''}
+ </div>`;
+}
+function card(o){
+ const sel=o.sel===undefined?V[1].pn:o.sel,v=(o.variants||V).find(x=>x.pn===sel);
+ const url=o.none?`${BASE}${SLUG}`:`${BASE}${SLUG}/<b data-url>${(v?v.pn:'').toLowerCase()}</b>`;
+ return `<div class="urlbar"><i></i><span>${o.none?BASE+SLUG:url}</span></div>
+ <nav class="crumbs"><a href="#">Головна</a>/<a href="#">Каталог</a>/<a href="#">Сайлентблоки</a>/<span>${NAME}</span></nav>
+ <div class="pd">${gal()}${info({...o,sel})}</div>${tabs()}`;
+}
+
+/* ---------- 2. states ---------- */
+const OUT_ALL=PNS;
+const STATES=[
+ ['Вибрано, в наявності',{sel:V[1].pn,fold:false}],
+ ['Вибрано, немає в наявності',{sel:V[2].pn,stock:0,outSet:OUT_ALL,fold:false}],
+ ['Не вибрано (з каталогу)',{none:true,sel:null,fold:false}],
+ ['За замовчуванням (найходовіший)',{sel:V[1].pn,fold:false,defaultNote:true}],
+ ['2 варіанти',{variants:V.slice(0,2),sel:V[0].pn}],
+ ['10+ варіантів (12)',{variants:[...V,{pn:'1131204-00-A',code:'TF-40273',price:1450},{pn:'1131205-00-B',code:'TF-40280',price:1450}],sel:V[1].pn,fold:true}],
+ ['Свій варіант із іншою ціною',{sel:V[9].pn}]
+];
+let cur=0;
+function drawStates(){
+ $('#sw').innerHTML=STATES.map((s,i)=>`<button type="button" role="tab" aria-selected="${i===cur}" class="${i===cur?'on':''}" data-i="${i}">${s[0]}</button>`).join('');
+ const o=STATES[cur][1];
+ $('#stage').innerHTML=(o.defaultNote?`<div class="note" style="margin-bottom:16px"><b>Як вибирається за замовчуванням:</b> при заході з каталогу або з пошуку за назвою відкривається найходовіший партномер (★), якщо він в наявності; інакше — перший у наявності. Заходячи за посиланням на конкретний варіант, клієнт одразу бачить саме його.</div>`:'')
+  +(o.none?`<div class="note" style="margin-bottom:16px"><b>Альтернатива без значення за замовчуванням:</b> кнопка «Додати в кошик» неактивна, поки партномер не обрано. Рекомендуємо основний сценарій з вибраним за замовчуванням, а цей стан залишити для вузького випадку, коли партномери відрізняються ціною.</div>`:'')
+  +card(o);
+ bind($('#stage'),o);
+}
+function bind(root,o){
+ $$('.chip',root).forEach(c=>c.onclick=()=>{
+  const list=o.variants||V,v=list.find(x=>x.pn===c.dataset.pn);
+  $$('.chip',root).forEach(x=>{x.classList.toggle('on',x===c);x.setAttribute('aria-checked',x===c)});
+  const set=(s,t)=>{const e=$(s,root);if(e)e.textContent=t};
+  set('[data-pn]',v.pn);set('[data-code]',v.code);set('[data-price]',money(v.price));
+  const u=$('.urlbar span',root);if(u)u.innerHTML=`${BASE}${SLUG}/<b>${v.pn.toLowerCase()}</b>`;
+  const b=$('.urlbar b',root);if(b){b.style.background='#FFDE01';setTimeout(()=>b.style.background='',500)}
+  if(o.none){const buy=$('.buy .btn',root);if(buy&&buy.disabled){buy.disabled=false;buy.textContent='Додати в кошик'}const n=$('.nudge',root);if(n)n.remove()}
+ });
+ const m=$('[data-more]',root);if(m)m.onclick=()=>{const f=$('.chips',root);f.classList.toggle('fold');m.textContent=f.classList.contains('fold')?'Показати всі '+(o.variants||V).length:'Згорнути'};
+}
+$('#sw').onclick=e=>{const b=e.target.closest('[data-i]');if(b){cur=+b.dataset.i;drawStates()}};
+drawStates();
+
+/* ---------- 3. variant page ---------- */
+const vv=V[1];
+$('#variantPage').innerHTML=`<div class="urlbar"><i></i><span>${BASE}${SLUG}/<b>${vv.pn.toLowerCase()}</b></span></div>
+<nav class="crumbs"><a href="#">Головна</a>/<a href="#">Каталог</a>/<a href="#">Сайлентблоки</a>/<a href="#">${NAME}</a>/<span>${vv.pn}</span></nav>
+<div class="pd">${gal()}
+ <div class="pinfo">
+  <h1>${NAME} ${vv.pn}</h1>
+  <div class="tags"><span>Оригінал</span><span>Новий</span><span>Model 3</span></div>
+  <div class="meta"><span>Партномер: <b>${vv.pn}</b></span><span>Внутрішній код: <b>${vv.code}</b></span></div>
+  <span class="stock">В наявності · ${STOCK} шт. на складі</span>
+  <div class="price"><b>${money(vv.price)}</b></div>
+  <div class="buy"><div class="qty"><button type="button" aria-label="Менше">−</button><span>1</span><button type="button" aria-label="Більше">+</button></div><button class="btn btn-y">Додати в кошик</button><button class="btn btn-d">Купити в 1 клік</button></div>
+  <div class="hint">${ICON}<span>Ця деталь продається під 10 партномерами. <a href="#s2">Усі партномери цієї деталі →</a></span></div>
+  <div class="vb" style="gap:8px"><div class="hd"><h4>Інші партномери</h4><span>9 з 10</span></div>${chips(V.filter(x=>x.pn!==vv.pn).slice(0,5),null,{hit:false})}<button class="more" type="button">Показати ще 4</button></div>
+ </div></div>
+${tabs()}
+<div class="h3row" style="margin-top:28px"><h3>З цим купують</h3></div>
+<div class="pg" style="grid-template-columns:repeat(4,1fr)">${other('Болт кріплення підрамника','Новий оригінал',120,'sb')+other('Гайка самоконтрна M14','Новий оригінал',45,'sb2')+other('Втулка стабілізатора','Новий оригінал',340,'sb')+other('Щітки гальмівні комплект','Новий аналог',1240,'sb2')}</div>`;
+
+/* ---------- 4. previews ---------- */
+$('#prev').innerHTML=`
+<div><div class="cap">Пошук за назвою</div><div class="pop"><div class="srch">⌕ <span>сайлентблок <mark>model 3</mark></span></div>
+ <div class="row"><span class="th">${IMG()}</span><div><b>${NAME}</b><small>${COND} · 10 партномерів</small></div><span class="p">${money(1450)}</span></div>
+ <div class="row"><span class="th">${IMG('sb2')}</span><div><b>Сайлентблок задній Model Y</b><small>Новий аналог</small></div><span class="p">${money(980)}</span></div></div></div>
+<div><div class="cap">Пошук за партномером</div><div class="pop"><div class="srch">⌕ <span><mark>1075362-00-A</mark></span></div>
+ <p class="grp">Варіант</p>
+ <div class="row"><span class="th">${IMG()}</span><div><b>${NAME} 1075362-00-A</b><small>${COND}</small></div><span class="p">${money(1450)}</span></div>
+ <p class="via">Також: <b>9 інших партномерів</b> цієї деталі</p></div></div>
+<div><div class="cap">Міні-кошик і рядок замовлення</div><div class="pop">
+ <div class="row"><span class="th">${IMG()}</span><div><b>${NAME}</b><small>${COND} · партномер 1044185-00-B</small></div><span class="p">2 × ${money(1450)}</span></div>
+ <p class="via">У сітці, превью й пошуку за назвою партномера немає. У кошику й замовленні — є, щоб менеджер не помилився.</p></div></div>`;
+
+/* ---------- 5. phones ---------- */
+function phone(kind){
+ const sel=V[1].pn;
+ const head=`<div class="top"><span>TEFAST</span><span style="font-size:13px;font-family:var(--bf)">Кошик · 0</span></div>`;
+ const main=`<div class="gmain"><span class="badge dk">Хіт</span>${IMG()}</div>
+  <h1>${NAME}</h1>
+  <div class="meta"><span>Парт.: <b>${sel}</b></span><span>Код: <b>${V[1].code}</b></span></div>
+  <span class="stock">В наявності · ${STOCK} шт.</span>
+  <div class="price"><b>${money(1450)}</b></div>`;
+ if(kind==='a')return `<div class="ph">${head}<div class="sc">${main}${vblock(V,sel,{fold:true})}${analog}</div>
+  <div class="sbar"><div><b>${money(1450)}</b><small>${sel}</small></div><button class="btn btn-y">Купити</button></div></div>`;
+ if(kind==='b')return `<div class="ph">${head}<div class="sc">${main}${vblock(V,sel,{fold:true})}<div class="hint">${ICON}<span>Партномер недоступний — залишок спільний для всіх.</span></div></div>
+  <div class="sbar"><div><b>Немає</b><small>${sel}</small></div><button class="btn btn-d">Повідомити</button></div></div>`.replace('В наявності · '+STOCK+' шт.','Немає в наявності').replace('class="stock"','class="stock no"');
+ return `<div class="ph">${head}<div class="sc">${main}${vblock(V,sel,{fold:true})}</div>
+  <div class="sbar"><div><b>${money(1450)}</b><small>${sel}</small></div><button class="btn btn-y">Купити</button></div>
+  <div class="sheet"><div><span class="grab"></span><h4 style="font-size:15px">Усі партномери (10)</h4><div class="list">${V.map(v=>`<div class="opt${v.pn===sel?' on':''}"><span>${v.pn}</span><small>${v.hit?'★ найпопулярніший':money(v.price)}</small></div>`).join('')}</div></div></div></div>`;
+}
+$('#phones').innerHTML=`<div><div class="cap">Вибрано, в наявності</div>${phone('a')}</div><div><div class="cap">Немає в наявності</div>${phone('b')}</div><div><div class="cap">«Показати всі» — шторка</div>${phone('c')}</div>`;
+
+/* ---------- 6. plain ---------- */
+$('#plain').innerHTML=`<div class="pd">${gal()}<div class="pinfo">
+ <h1>Зарядний порт CCS2</h1><div class="tags"><span>Оригінал</span><span>Новий</span><span>Model S</span></div>
+ <div class="meta"><span>Артикул: <b>1043-02-D</b></span><span>Внутрішній код: <b>TF-10231</b></span></div>
+ <span class="stock">В наявності · 4 шт. на складі</span><div class="price"><b>${money(16400)}</b></div>
+ <div class="buy"><div class="qty"><button type="button">−</button><span>1</span><button type="button">+</button></div><button class="btn btn-y">Додати в кошик</button></div>
+ <p class="pnote">Блоку вибору немає, нічого не змінюється відносно поточного сайту.</p></div></div>`;
+})();
+</script>
+</body>
+</html>
