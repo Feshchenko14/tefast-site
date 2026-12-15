@@ -7,7 +7,7 @@ const D=n=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+n);ret
 const fd=i=>new Date(i).toLocaleDateString('uk-UA',{day:'2-digit',month:'2-digit',year:'numeric'});
 const fdm=i=>new Date(i).toLocaleDateString('uk-UA',{day:'numeric',month:'short'});
 const dd=i=>Math.round((new Date(i)-new Date())/864e5);
-const KEY='tefast-cab-v2';
+const KEY='tefast-cab-v3';
 const ICO={home:'<path d="M3 11 12 3l9 8v10H3z"/><path d="M9 21v-7h6v7"/>',cat:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',bolt:'<path d="M13 2 5 14h6l-1 8 8-12h-6z"/>',cart:'<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.4 12h11l2-8H6"/>',list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',news:'<path d="M4 5h13v14H5a1 1 0 0 1-1-1zM17 9h3v9a1 1 0 0 1-1 1h-2M7 9h7M7 13h7"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',search:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>',menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',dl:'<path d="M12 3v12m0 0-4-4m4 4 4-4M4 21h16"/>',print:'<path d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',plus:'<path d="M12 5v14M5 12h14"/>',check:'<path d="m4 12 5 5L20 6"/>',alert:'<circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.01"/>',out:'<path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/>',repeat:'<path d="M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5"/>',heart:'<path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z"/>',filter:'<path d="M3 5h18l-7 8v6l-4 2v-8z"/>'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICO[n]||''}</svg>`;
 const GICO={'Двері':'cat','Двигуни':'bolt'};
@@ -31,7 +31,7 @@ const STC={'Новий':'b-info','В обробці':'b-warn','Відправл�
 /* ---------- стан ---------- */
 function seed(){
  const mk=(n,ago,st,paid,idx)=>{const items=idx.map(([i,q])=>({id:PRODUCTS[i].id,q,price:price(PRODUCTS[i])}));return{id:'TF-'+n,date:D(-ago),status:st,paid,due:D(-ago+ACC.defer),pay:'defer',del:'Нова пошта',city:'Київ, відділення №42',items,hist:[],cp:['ТОВ «Автотех Київ»','ФОП Коваленко А. В.'][n%2],emp:['Андрій Коваленко','Ірина Бондар'][n%2],ttn:['Відправлено','Виконано'].includes(st)?'2045'+(1000000+n*137):'',rcp:{name:'Андрій Коваленко',phone:'+380 67 000 00 00'},dpay:'Безкоштовна доставка',fav:n%3===0}};
- const o=[mk(1048,1,'Новий',false,[[3,2],[20,4],[41,1]]),mk(1046,3,'В обробці',false,[[7,6],[22,2]]),mk(1041,8,'Відправлено',false,[[12,4],[30,3],[55,2],[2,1]]),mk(1037,15,'Виконано',false,[[8,10],[14,5]]),mk(1033,22,'Виконано',false,[[0,1],[18,2],[44,6]]),mk(1029,30,'Виконано',true,[[25,8],[61,4]]),mk(1022,44,'Виконано',true,[[9,3],[33,12],[70,2]]),mk(1015,60,'Скасовано',false,[[5,1]])];
+ const o=[mk(1048,1,'Новий',false,[[3,2],[20,4],[41,1]]),mk(1046,3,'В обробці',false,[[7,6],[20,2]]),mk(1041,8,'Відправлено',false,[[12,4],[30,3],[20,2],[3,1]]),mk(1037,15,'Виконано',false,[[8,10],[14,5],[20,3]]),mk(1033,22,'Виконано',false,[[0,1],[18,2],[44,6]]),mk(1029,30,'Виконано',true,[[25,8],[3,4],[44,2]]),mk(1022,44,'Виконано',true,[[9,3],[33,12],[14,2],[3,1]]),mk(1015,60,'Скасовано',false,[[5,1]])];
  o[4].due=D(-22+ACC.defer);o[1].city='';o[1].rcp=null;o[1].dpay='';
  o.forEach(x=>{const k=ORST.indexOf(x.status);x.hist=ORST.slice(0,k+1).map((s,i)=>({s,t:new Date(new Date(x.date).getTime()+i*864e5).toISOString()}));if(x.status==='Скасовано')x.hist=[{s:'Новий',t:x.date},{s:'Скасовано',t:x.date}]});
  return{in:false,cart:[],orders:o,prof:{name:ACC.name,edrpou:ACC.edrpou,iban:'UA21 3223 1300 0002 6007 2335 6600 1',contact:'Андрій Коваленко',phone:'+380 67 000 00 00',mail:'sto@avtotech.example',addr:[{t:'Київ, пр-т Берестейський, 14, відділення НП №42',main:1},{t:'Київ, вул. Автозаводська, 7 (склад СТО)'}]},set:{mail:true,debt:true,stock:false,price:true},read:[]};
@@ -93,12 +93,7 @@ function dash(){
  const c=credit(),pct=Math.min(100,c.used/ACC.limit*100),ds=Object.values(DISC),unp=S.orders.filter(o=>live(o)&&!o.paid).sort((a,b)=>new Date(a.due)-new Date(b.due));
  const last=S.orders.slice().sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,5);
  return`<div class="ph"><h1>Вітаємо, ${esc(S.prof.contact.split(' ')[0])}</h1><p>${esc(S.prof.name)} · код клієнта ${ACC.code}</p></div>
- <div class="kpi">
-  <div class="k y"><small>Ваша знижка</small><b>${Math.round(Math.min(...ds)*100)}–${Math.round(Math.max(...ds)*100)}%</b><span>від роздрібної, залежно від розділу</span></div>
-  <div class="k"><small>Мін. замовлення</small><b>${money(ACC.min)}</b><span>менше — оформити не вдасться</span></div>
-  <div class="k"><small>Відстрочка платежу</small><b>${ACC.defer} днів</b><span>з дати відвантаження</span></div>
-  <div class="k"><small>Доступний ліміт</small><b>${money(c.avail)}</b><span>з ${money(ACC.limit)} · використано ${Math.round(pct)}%</span><div class="bar"><i style="width:${pct}%"></i></div></div>
- </div>
+ <section class="card"><div class="ch"><h3 style="margin:0">Ви часто замовляєте</h3><a href="#/catalog">Весь каталог</a></div><div class="fav">${freq().map(f=>{const p=f.p;return`<div class="fc"><img src="${esc(p.img)}" alt="" onerror="this.onerror=null;this.src='../logo.png'"><div class="fb"><b title="${esc(p.name)}">${esc(p.name)}</b><small class="mono">${p.pn}</small><small>Замовляли ${f.n} ${f.n===1?'раз':f.n<5?'рази':'разів'} · ${fdm(f.last)}</small></div><div class="ff"><span class="pr"><b>${money(price(p))}</b></span><button class="add" data-fa="${p.id}" ${p.stock?'':'disabled'} aria-label="В кошик">${ic('cart')}</button></div></div>`}).join('')}</div></section>
  <div class="dash"><div class="stk">
   <section class="card"><div class="ch"><h3 style="margin:0">Найближчі платежі</h3><a href="#/orders?f=unpaid">Усі неоплачені</a></div>
    ${unp.length?unp.slice(0,5).map(o=>{const d=dd(o.due),od=d<0;return`<div class="pay ${od?'od':''}"><div class="dt">${new Date(o.due).getDate()}<small>${new Date(o.due).toLocaleDateString('uk-UA',{month:'short'})}</small></div><div><b>${o.id}</b><small class="s">${od?`Прострочено на ${-d} дн.`:d===0?'Сьогодні останній день':`Залишилось ${d} дн.`} · від ${fd(o.date)}</small></div><b class="pr">${money(otot(o))}</b><button class="btn btn-l btn-s" data-doc="${o.id}|invoice">Рахунок</button></div>`}).join(''):'<div class="empty"><b>Боргів немає</b>Усі замовлення оплачено</div>'}</section>
@@ -108,7 +103,8 @@ function dash(){
  </div></div>`}
 const stb=o=>`<span class="badge ${STC[o.status]}">${o.status}</span>`;
 const payb=o=>!live(o)?'<span class="badge b-mut">—</span>':o.paid?'<span class="badge b-ok">Оплачено</span>':overdue(o)?`<span class="badge b-bad">Прострочено ${-dd(o.due)} дн.</span>`:`<span class="badge b-warn">До ${fdm(o.due)}</span>`;
-function bindDash(){}
+function freq(){const m={};S.orders.filter(live).forEach(o=>o.items.forEach(i=>{const p=P(i.id);if(!p)return;const x=m[i.id]||(m[i.id]={p,n:0,last:o.date});x.n++;if(new Date(o.date)>new Date(x.last))x.last=o.date}));return Object.values(m).filter(x=>x.p.stock>0&&!x.p.vars).sort((a,b)=>b.n-a.n||new Date(b.last)-new Date(a.last)).slice(0,6)}
+function bindDash(){$$('[data-fa]').forEach(b=>b.onclick=()=>{if(cartAdd(b.dataset.fa,1)){b.classList.add('done');b.innerHTML=ic('check');setTimeout(()=>{b.classList.remove('done');b.innerHTML=ic('cart')},900);toast('Додано в кошик');shell2()}})}
 
 /* ---------- каталог ---------- */
 const C={m:'all',g:null,s:null,q:'',kind:'all',stock:false,sort:'name',page:0,per:25};
