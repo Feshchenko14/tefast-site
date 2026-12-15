@@ -7,8 +7,8 @@ const D=n=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+n);ret
 const fd=i=>new Date(i).toLocaleDateString('uk-UA',{day:'2-digit',month:'2-digit',year:'numeric'});
 const fdm=i=>new Date(i).toLocaleDateString('uk-UA',{day:'numeric',month:'short'});
 const dd=i=>Math.round((new Date(i)-new Date())/864e5);
-const KEY='tefast-cab-v1';
-const ICO={home:'<path d="M3 11 12 3l9 8v10H3z"/><path d="M9 21v-7h6v7"/>',cat:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',bolt:'<path d="M13 2 5 14h6l-1 8 8-12h-6z"/>',cart:'<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.4 12h11l2-8H6"/>',list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',news:'<path d="M4 5h13v14H5a1 1 0 0 1-1-1zM17 9h3v9a1 1 0 0 1-1 1h-2M7 9h7M7 13h7"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',search:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>',menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',dl:'<path d="M12 3v12m0 0-4-4m4 4 4-4M4 21h16"/>',print:'<path d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',plus:'<path d="M12 5v14M5 12h14"/>',check:'<path d="m4 12 5 5L20 6"/>',alert:'<circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.01"/>',out:'<path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/>',repeat:'<path d="M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5"/>',filter:'<path d="M3 5h18l-7 8v6l-4 2v-8z"/>'};
+const KEY='tefast-cab-v2';
+const ICO={home:'<path d="M3 11 12 3l9 8v10H3z"/><path d="M9 21v-7h6v7"/>',cat:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',bolt:'<path d="M13 2 5 14h6l-1 8 8-12h-6z"/>',cart:'<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.4 12h11l2-8H6"/>',list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',news:'<path d="M4 5h13v14H5a1 1 0 0 1-1-1zM17 9h3v9a1 1 0 0 1-1 1h-2M7 9h7M7 13h7"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',search:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>',menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',dl:'<path d="M12 3v12m0 0-4-4m4 4 4-4M4 21h16"/>',print:'<path d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',plus:'<path d="M12 5v14M5 12h14"/>',check:'<path d="m4 12 5 5L20 6"/>',alert:'<circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.01"/>',out:'<path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/>',repeat:'<path d="M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5"/>',heart:'<path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z"/>',filter:'<path d="M3 5h18l-7 8v6l-4 2v-8z"/>'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICO[n]||''}</svg>`;
 const GICO={'Двері':'cat','Двигуни':'bolt'};
 
@@ -30,9 +30,9 @@ const STC={'Новий':'b-info','В обробці':'b-warn','Відправл�
 
 /* ---------- стан ---------- */
 function seed(){
- const mk=(n,ago,st,paid,idx)=>{const items=idx.map(([i,q])=>({id:PRODUCTS[i].id,q,price:price(PRODUCTS[i])}));return{id:'TF-'+n,date:D(-ago),status:st,paid,due:D(-ago+ACC.defer),pay:'defer',del:'Нова пошта',city:'Київ, відділення №42',items,hist:[]}};
+ const mk=(n,ago,st,paid,idx)=>{const items=idx.map(([i,q])=>({id:PRODUCTS[i].id,q,price:price(PRODUCTS[i])}));return{id:'TF-'+n,date:D(-ago),status:st,paid,due:D(-ago+ACC.defer),pay:'defer',del:'Нова пошта',city:'Київ, відділення №42',items,hist:[],cp:['ТОВ «Автотех Київ»','ФОП Коваленко А. В.'][n%2],emp:['Андрій Коваленко','Ірина Бондар'][n%2],ttn:['Відправлено','Виконано'].includes(st)?'2045'+(1000000+n*137):'',rcp:{name:'Андрій Коваленко',phone:'+380 67 000 00 00'},dpay:'Безкоштовна доставка',fav:n%3===0}};
  const o=[mk(1048,1,'Новий',false,[[3,2],[20,4],[41,1]]),mk(1046,3,'В обробці',false,[[7,6],[22,2]]),mk(1041,8,'Відправлено',false,[[12,4],[30,3],[55,2],[2,1]]),mk(1037,15,'Виконано',false,[[8,10],[14,5]]),mk(1033,22,'Виконано',false,[[0,1],[18,2],[44,6]]),mk(1029,30,'Виконано',true,[[25,8],[61,4]]),mk(1022,44,'Виконано',true,[[9,3],[33,12],[70,2]]),mk(1015,60,'Скасовано',false,[[5,1]])];
- o[4].due=D(-22+ACC.defer);
+ o[4].due=D(-22+ACC.defer);o[1].city='';o[1].rcp=null;o[1].dpay='';
  o.forEach(x=>{const k=ORST.indexOf(x.status);x.hist=ORST.slice(0,k+1).map((s,i)=>({s,t:new Date(new Date(x.date).getTime()+i*864e5).toISOString()}));if(x.status==='Скасовано')x.hist=[{s:'Новий',t:x.date},{s:'Скасовано',t:x.date}]});
  return{in:false,cart:[],orders:o,prof:{name:ACC.name,edrpou:ACC.edrpou,iban:'UA21 3223 1300 0002 6007 2335 6600 1',contact:'Андрій Коваленко',phone:'+380 67 000 00 00',mail:'sto@avtotech.example',addr:[{t:'Київ, пр-т Берестейський, 14, відділення НП №42',main:1},{t:'Київ, вул. Автозаводська, 7 (склад СТО)'}]},set:{mail:true,debt:true,stock:false,price:true},read:[]};
 }
@@ -221,36 +221,53 @@ function bindCart(){
  const ad=$('#ad');if(ad)ad.onchange=()=>CO.addr=+ad.value;
  const go=$('#go');if(go)go.onclick=()=>{
   const n=Math.max(...S.orders.map(o=>+o.id.slice(3)))+1,now=new Date().toISOString(),dl={np:'Нова пошта',dl:'Delivery',pick:'Самовивіз'}[CO.del];
-  S.orders.unshift({id:'TF-'+n,date:now,status:'Новий',paid:false,due:D(ACC.defer),pay:CO.pay,del:dl,city:S.prof.addr[CO.addr].t,note:$('#nt').value,items:S.cart.map(i=>({id:i.id,q:i.q,price:price(P(i.id))})),hist:[{s:'Новий',t:now}]});
+  S.orders.unshift({id:'TF-'+n,date:now,status:'Новий',paid:false,due:D(ACC.defer),pay:CO.pay,del:dl,city:S.prof.addr[CO.addr].t,note:$('#nt').value,items:S.cart.map(i=>({id:i.id,q:i.q,price:price(P(i.id))})),hist:[{s:'Новий',t:now}],cp:S.prof.name,emp:S.prof.contact,ttn:'',rcp:{name:S.prof.contact,phone:S.prof.phone},dpay:fee?'Оплачує отримувач при отриманні':'Безкоштовна доставка',fav:false});
   S.cart=[];CO.note='';save();toast('Замовлення TF-'+n+' створено');nav('orders?o=TF-'+n)};
 }
 
 /* ---------- замовлення ---------- */
-const OF={f:'all',q:''};
+const OF={f:'all',q:'',fav:false};
+const SCOL={'Новий':'#1D4ED8','В обробці':'#D97706','Відправлено':'#8A6D00','Виконано':'#1B7F3B','Скасовано':'#B3261E'};
+const payTxt=o=>!live(o)?'':o.paid?'<b class="pst ok">Сплачено</b>':overdue(o)?`<b class="pst bad">Прострочено ${-dd(o.due)} дн.</b>`:'<b class="pst bad">Не сплачено</b>';
+const noDel=o=>o.del!=='Самовивіз'&&!o.city;
 function orders(){
- const L=S.orders.filter(o=>(OF.f==='all'||(OF.f==='unpaid'?live(o)&&!o.paid:o.status===OF.f))&&(!OF.q||(o.id+' '+o.items.map(i=>P(i.id).name+' '+P(i.id).pn).join(' ')).toLowerCase().includes(OF.q.toLowerCase())));
+ const L=S.orders.filter(o=>(OF.f==='all'||(OF.f==='unpaid'?live(o)&&!o.paid:o.status===OF.f))&&(!OF.fav||o.fav)&&(!OF.q||(o.id+' '+(o.ttn||'')+' '+o.items.map(i=>P(i.id).name+' '+P(i.id).pn).join(' ')).toLowerCase().includes(OF.q.toLowerCase())));
  const n=f=>S.orders.filter(o=>f==='all'||(f==='unpaid'?live(o)&&!o.paid:o.status===f)).length;
  return`<div class="ph"><h1>Мої замовлення</h1></div>
- <div class="tool"><div class="chips" id="of">${[['all','Усі'],['unpaid','Неоплачені'],['Новий','Нові'],['В обробці','В обробці'],['Відправлено','Відправлені'],['Виконано','Виконані'],['Скасовано','Скасовані']].map(([k,l])=>`<button data-f="${k}" class="${OF.f===k?'on':''}">${l}<small>${n(k)}</small></button>`).join('')}</div>
- <div class="sr" style="max-width:280px;margin-left:auto">${ic('search')}<input class="inp" id="oq" value="${esc(OF.q)}" placeholder="№ замовлення, товар, артикул"></div></div>
- <section class="card" style="padding:6px 6px 10px"><div class="tw"><table class="t"><thead><tr><th>№</th><th>Дата</th><th class="r">Позицій</th><th class="r">Сума</th><th>Статус</th><th>Оплата</th><th>Документи</th></tr></thead><tbody>
- ${L.map(o=>`<tr data-row="${o.id}"><td><b>${o.id}</b></td><td>${fd(o.date)}</td><td class="r">${o.items.length}</td><td class="r pr"><b>${money(otot(o))}</b></td><td>${stb(o)}</td><td>${payb(o)}</td><td class="pr"><button class="btn btn-l btn-s" data-doc="${o.id}|invoice">Рахунок</button> <button class="btn btn-l btn-s" data-doc="${o.id}|waybill" ${o.status==='Новий'||!live(o)?'disabled':''}>Накладна</button></td></tr>`).join('')||`<tr><td colspan="7"><div class="empty"><b>Замовлень не знайдено</b></div></td></tr>`}</tbody></table></div></section>`}
+ <div class="tool"><div class="chips" id="of">${[['all','Усі'],['unpaid','Не сплачені'],['Новий','Нові'],['В обробці','В обробці'],['Відправлено','Відправлені'],['Виконано','Виконані'],['Скасовано','Скасовані']].map(([k,l])=>`<button data-f="${k}" class="${OF.f===k?'on':''}">${l}<small>${n(k)}</small></button>`).join('')}</div>
+ <div class="sr" style="max-width:260px;margin-left:auto">${ic('search')}<input class="inp" id="oq" value="${esc(OF.q)}" placeholder="№, ТТН, товар, артикул"></div>
+ <label class="tgl">Тільки обрані<span class="swt"><input type="checkbox" id="ofv" ${OF.fav?'checked':''}><i></i></span></label></div>
+ <div class="ol">${L.map(o=>`<article class="oc" data-oid="${o.id}" tabindex="0">
+  <div class="or1"><b class="on">№${o.id.slice(3)}</b><span class="mt">Дата створення: <b>${fd(o.date)}</b></span><span class="mt">Співробітник: <b>${esc(o.emp||'—')}</b></span><span class="oa"><button class="hrt ${o.fav?'on':''}" data-fav="${o.id}" aria-label="В обрані">${ic('heart')}</button>
+   <details class="mn2"><summary aria-label="Дії">⋯</summary><div><button data-doc="${o.id}|invoice">Рахунок</button><button data-doc="${o.id}|waybill" ${o.status==='Новий'||!live(o)?'disabled':''}>Накладна</button><button data-rp="${o.id}">Повторити замовлення</button></div></details></span></div>
+  <div class="or2" style="color:${SCOL[o.status]}">${o.status} ›</div>
+  <div class="or3"><span class="mt">Контрагент: <b>${esc(o.cp||S.prof.name)}</b></span><span class="mt ttn">Номер ТТН: <b>${o.ttn||'-'}</b>${noDel(o)&&live(o)?`<em class="wd">${ic('alert')}Не вказані дані доставки</em>`:''}</span><span class="sm"><b>${money(otot(o))}</b>${payTxt(o)}</span></div></article>`).join('')||'<div class="card empty"><b>Замовлень не знайдено</b>Змініть фільтр або пошук</div>'}</div>`}
 function bindOrders(){
  $('#of').onclick=e=>{const b=e.target.closest('[data-f]');if(b){OF.f=b.dataset.f;view()}};
+ $('#ofv').onchange=e=>{OF.fav=e.target.checked;view()};
  $('#oq').oninput=e=>{OF.q=e.target.value;const p=e.target.selectionStart;view();const i=$('#oq');i.focus();i.setSelectionRange(p,p)};
+ const ol=$('.ol');
+ ol.onclick=e=>{
+  const f=e.target.closest('[data-fav]');if(f){e.stopPropagation();const o=S.orders.find(x=>x.id===f.dataset.fav);o.fav=!o.fav;save();return view()}
+  const r=e.target.closest('[data-rp]');if(r){const o=S.orders.find(x=>x.id===r.dataset.rp);o.items.forEach(i=>cartAdd(i.id,i.q));toast('Позиції додано в кошик');return shell2()}
+  if(e.target.closest('details')||e.target.closest('[data-doc]'))return;
+  const c=e.target.closest('[data-oid]');if(c)nav('orders?o='+c.dataset.oid)};
+ ol.onkeydown=e=>{if(e.key==='Enter'&&e.target.dataset.oid)nav('orders?o='+e.target.dataset.oid)};
 }
-function orderDr(id){
- const o=S.orders.find(x=>x.id===id);if(!o)return;const t=otot(o),rt=o.items.reduce((s,i)=>s+i.q*P(i.id).price,0);
- const steps=live(o)?ORST:['Новий','Скасовано'],cur=o.hist.map(h=>h.s);
- openDr(`<div class="hd"><div><h2>Замовлення ${o.id}</h2><small style="color:var(--mut)">${fd(o.date)} · ${o.del}</small></div><button class="btn btn-l btn-s" id="dx" aria-label="Закрити">${ic('x')}</button></div>
- <div style="display:flex;gap:6px;flex-wrap:wrap">${stb(o)} ${payb(o)}</div>
- <dl class="kv"><div><dt>Оплата</dt><dd>${o.pay==='defer'?'Відстрочка до '+fd(o.due):'Передоплата'}</dd></div><div><dt>Доставка</dt><dd>${esc(o.city)}</dd></div>${o.note?`<div><dt>Коментар</dt><dd>${esc(o.note)}</dd></div>`:''}</dl>
- <h3 style="font-size:13px;margin:8px 0 2px">Склад замовлення</h3>${o.items.map(i=>{const p=P(i.id);return`<div class="it"><img src="${esc(p.img)}" alt="" onerror="this.src='../logo.png'"><div><b>${esc(p.name)}</b><small class="mono">${p.pn} · ${i.q} × ${money(i.price)}</small></div><div class="s">${money(i.q*i.price)}</div></div>`}).join('')}
- <dl class="kv"><div><dt>За роздрібними цінами</dt><dd>${money(rt)}</dd></div><div><dt>Ваша економія</dt><dd style="color:var(--ok)">−${money(rt-t)}</dd></div><div><dt style="color:var(--ink);font-weight:600">Разом</dt><dd style="font-size:17px">${money(t)}</dd></div></dl>
- <h3 style="font-size:13px;margin:8px 0 2px">Історія</h3><div class="tl">${steps.map(s=>{const h=o.hist.find(x=>x.s===s);return`<div class="${h?'d':''}"><span>${s}${h?` <small style="color:var(--mut)">· ${fd(h.t)}</small>`:''}</span></div>`}).join('')}</div>
- <div class="ft"><button class="btn btn-y" data-doc="${o.id}|invoice">Рахунок</button><button class="btn btn-l" data-doc="${o.id}|waybill" ${o.status==='Новий'||!live(o)?'disabled':''}>Накладна</button><button class="btn btn-l" id="rp">${ic('repeat')}Повторити</button></div>`);
- $('#dx').onclick=closeDr;$('#rp').onclick=()=>{o.items.forEach(i=>cartAdd(i.id,i.q));closeDr();toast('Позиції додано в кошик');nav('cart')};
-}
+function orderPage(id){
+ const o=S.orders.find(x=>x.id===id);if(!o)return`<div class="card empty"><b>Замовлення не знайдено</b><a class="link" href="#/orders">До списку</a></div>`;
+ const t=otot(o),rt=o.items.reduce((s,i)=>s+i.q*P(i.id).price,0),qty=o.items.reduce((s,i)=>s+i.q,0),pk=o.del==='Самовивіз';
+ const steps=live(o)?ORST:['Новий','Скасовано'];
+ return`<div class="ph"><a class="btn btn-l btn-s" href="#/orders">← Усі замовлення</a><h1>Замовлення №${o.id.slice(3)}</h1><button class="hrt ${o.fav?'on':''}" id="of1" aria-label="В обрані">${ic('heart')}</button>
+  <span style="color:${SCOL[o.status]};font-weight:700">${o.status}</span></div>
+ <div class="ph" style="gap:8px"><button class="btn btn-y" data-doc="${o.id}|invoice">${ic('print')}Рахунок</button><button class="btn btn-l" data-doc="${o.id}|waybill" ${o.status==='Новий'||!live(o)?'disabled':''}>${ic('print')}Накладна</button><button class="btn btn-l" id="rp">${ic('repeat')}Повторити замовлення</button></div>
+ <div class="grid2">
+ <section class="card"><h3>Інформація по замовленню</h3><dl class="kv big"><div><dt>Контрагент</dt><dd>${esc(o.cp||S.prof.name)}</dd></div><div><dt>Загальна кількість товарів</dt><dd>${qty} шт. (${o.items.length} поз.) на суму ${money(t)}</dd></div><div><dt>Статус оплати</dt><dd>${payTxt(o)||'—'}${live(o)&&!o.paid?`<br><small style="color:var(--mut);font-weight:500">${o.pay==='defer'?'Відстрочка до '+fd(o.due):'Передоплата за рахунком'}</small>`:''}</dd></div><div><dt>Статус замовлення</dt><dd style="color:${SCOL[o.status]}">${o.status}</dd></div><div><dt>Дата створення</dt><dd>${fd(o.date)}</dd></div><div><dt>Співробітник</dt><dd>${esc(o.emp||'—')}</dd></div>${o.note?`<div><dt>Коментар</dt><dd>${esc(o.note)}</dd></div>`:''}</dl>
+  <div class="tl">${steps.map(s=>{const h=o.hist.find(x=>x.s===s);return`<div class="${h?'d':''}"><span>${s}${h?` <small style="color:var(--mut)">· ${fd(h.t)}</small>`:''}</span></div>`}).join('')}</div></section>
+ <section class="card"><h3>Дані доставки</h3>${noDel(o)&&live(o)?`<div class="alert warn" style="margin-bottom:10px">${ic('alert')}<span>Не вказані дані доставки. Зверніться до менеджера або вкажіть адресу в профілі.</span></div>`:''}<dl class="kv big"><div><dt>Спосіб доставки</dt><dd>${esc(o.del)}</dd></div><div><dt>${pk?'Пункт видачі':'Адреса / відділення'}</dt><dd>${esc(pk?'Склад TEFAST, Київ':(o.city||'—'))}</dd></div><div><dt>Дані отримувача</dt><dd>${o.rcp?esc(o.rcp.name)+'<br><small style="color:var(--mut);font-weight:500">'+esc(o.rcp.phone)+'</small>':'—'}</dd></div><div><dt>Оплата за доставку</dt><dd>${esc(o.dpay||'—')}</dd></div><div><dt>Номер ТТН</dt><dd class="mono">${o.ttn||'—'}</dd></div></dl></section></div>
+ <section class="card" style="padding:6px 6px 10px"><h3 style="padding:12px 12px 0">Список товарів</h3><div class="tw"><table class="t"><thead><tr><th>Фото</th><th>Назва</th><th>Артикул</th><th class="r">Ціна</th><th class="r">К-сть</th><th class="r">Сума</th></tr></thead><tbody>${o.items.map(i=>{const p=P(i.id);return`<tr><td>${img(p).replace('class="im"','class="im" style="width:44px;height:44px;border-radius:10px;object-fit:cover"')}</td><td><b>${esc(p.name)}</b></td><td class="mono">${p.pn}</td><td class="r pr">${money(i.price)}</td><td class="r">${i.q}</td><td class="r pr"><b>${money(i.q*i.price)}</b></td></tr>`}).join('')}</tbody></table></div>
+ <div class="otot"><div><span>За роздрібними цінами</span><b>${money(rt)}</b></div><div class="ok"><span>Ваша економія</span><b>−${money(rt-t)}</b></div><div class="g"><span>Разом</span><b>${money(t)}</b></div></div></section>`}
+function bindOrderPage(id){const o=S.orders.find(x=>x.id===id);if(!o)return;$('#of1').onclick=()=>{o.fav=!o.fav;save();view()};$('#rp').onclick=()=>{o.items.forEach(i=>cartAdd(i.id,i.q));toast('Позиції додано в кошик');nav('cart')}}
 
 /* ---------- документи ---------- */
 function showDoc(id,type){
@@ -315,11 +332,11 @@ function view(){
  if(r==='dash'){v.innerHTML=dash();bindDash()}
  else if(r==='catalog'){v.innerHTML=catalog();drawCat()}
  else if(r==='cart'){v.innerHTML=cart();bindCart()}
- else if(r==='orders'){if(qs.get('f'))OF.f=qs.get('f');v.innerHTML=orders();bindOrders();if(qs.get('o'))orderDr(qs.get('o'))}
+ else if(r==='orders'){if(qs.get('o')){v.innerHTML=orderPage(qs.get('o'));bindOrderPage(qs.get('o'))}else{if(qs.get('f'))OF.f=qs.get('f');v.innerHTML=orders();bindOrders()}}
  else if(r==='news'){const draw=t=>{v.innerHTML=news(t);$('#nt').onclick=e=>{const b=e.target.closest('[data-t]');if(b)draw(b.dataset.t)};$$('.bl').forEach(a=>{a.onclick=()=>artDr(t,+a.dataset.i);a.onkeydown=e=>{if(e.key==='Enter')a.click()}})};draw('n')}
  else if(r==='profile'){const t=qs.get('t')||'co';v.innerHTML=profile(t);bindProfile(t)}
  else{v.innerHTML=dash();bindDash()}
- v.onclick=e=>{const d=e.target.closest('[data-doc]');if(d){e.stopPropagation();const [id,t]=d.dataset.doc.split('|');return showDoc(id,t)}const row=e.target.closest('tr[data-row]');if(row)orderDr(row.dataset.row)};
+ v.onclick=e=>{const d=e.target.closest('[data-doc]');if(d){e.stopPropagation();const [id,t]=d.dataset.doc.split('|');return showDoc(id,t)}const row=e.target.closest('tr[data-row]');if(row)nav('orders?o='+row.dataset.row)};
  badges();
 }
 function boot(){if(!S.in)return login();shell();view()}
