@@ -18,6 +18,13 @@ const DISC={def:.18,'Кузов':.20,'Колеса':.14,'Двигуни':.12,'Е
 const disc=p=>DISC[p.grp]??DISC.def;
 const price=p=>Math.round(p.price*(1-disc(p)));
 const P=id=>PRODUCTS.find(p=>p.id===id);
+
+/* ---------- материнська картка: плаваючий сайлентблок (приклад) ---------- */
+const SBIMG='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180"><rect width="240" height="180" fill="#F3F3F4"/><circle cx="120" cy="90" r="64" fill="#3A393F"/><circle cx="120" cy="90" r="50" fill="#55545B"/><circle cx="120" cy="90" r="34" fill="#2B2A2F"/><circle cx="120" cy="90" r="19" fill="#C0C0C0"/><circle cx="120" cy="90" r="9" fill="#29282D"/><path d="M62 90a58 58 0 0 1 22-45" stroke="#8a8991" stroke-width="4" fill="none" stroke-linecap="round" opacity=".6"/></svg>');
+const SBPN=['1044185-00-A','1044185-00-B','1075362-00-A','1075362-00-B','1044186-00-A','1124431-00-A','1124431-00-B','1090725-00-A','1090725-00-C','1131203-00-A'];
+const SBN='Сайлентблок плавающий Tesla Model 3';
+SBPN.forEach((pn,i)=>PRODUCTS.push({id:'sb-'+pn,name:SBN+' '+pn,pn,code:'TF-'+(40210+i*7),type:'Оригінал',cond:'Новий',models:['Model 3'],grp:'Сайлентблоки та запчастини для ТО',sub:'Сайлентблоки',price:i===9?1570:1450,stock:970,badge:'',img:SBIMG,side:'Передня підвіска',w:'0,35 кг',hit:i===1,hid:1,desc:'Плаваючий сайлентблок переднього важеля Tesla Model 3 (2018–2023). Деталь однакова для всіх партномерів у картці: різниця лише в артикулі виробника.'}));
+const MOTHER={id:'sb-m',name:SBN,pn:'',pnAll:SBPN.join(' '),vars:SBPN.map(x=>'sb-'+x),def:'sb-1044185-00-B',type:'Оригінал',cond:'Новий',models:['Model 3'],grp:'Сайлентблоки та запчастини для ТО',sub:'Сайлентблоки',price:1450,stock:970,img:SBIMG,side:'Передня підвіска',w:'0,35 кг',desc:'Плаваючий сайлентблок переднього важеля Tesla Model 3 (2018–2023). Одна деталь продається під десятьма партномерами: обирайте той, що вказаний у вашому замовленні. Залишок спільний для всіх варіантів.'};
 const ORST=['Новий','В обробці','Відправлено','Виконано'];
 const STC={'Новий':'b-info','В обробці':'b-warn','Відправлено':'b-y','Виконано':'b-ok','Скасовано':'b-bad'};
 
@@ -46,7 +53,7 @@ const nav=h=>{location.hash='#/'+h};
 const copy=t=>{navigator.clipboard&&navigator.clipboard.writeText(t);toast('Скопійовано: '+t)};
 
 /* ---------- каркас ---------- */
-const NAVS=[['dash','Головна','home'],['catalog','Каталог','cat'],['quick','Швидке замовлення','bolt'],['cart','Кошик','cart'],['orders','Мої замовлення','list'],['news','Новини та інструкції','news'],['profile','Профіль і умови','user']];
+const NAVS=[['dash','Головна','home'],['catalog','Каталог','cat'],['cart','Кошик','cart'],['orders','Мої замовлення','list'],['news','Новини та інструкції','news'],['profile','Профіль і умови','user']];
 function shell(){
  const r=route(),c=credit(),pct=Math.min(100,c.used/ACC.limit*100);
  $('#app').innerHTML=`<div class="app"><aside class="side" id="side">
@@ -78,7 +85,7 @@ function gsearch(){
  document.onclick=e=>{if(!e.target.closest('.gs'))dd.classList.remove('on')};
 }
 function shell2(){const t=$('#ct');if(t)t.textContent=money(cartSum());badges()}
-function openDr(h){$('#dr').innerHTML=h;$('#dr').classList.add('on');$('#ov').classList.add('on')}
+function openDr(h,w){$('#dr').classList.toggle('wide',!!w);$('#dr').innerHTML=h;$('#dr').classList.add('on');$('#ov').classList.add('on')}
 function closeDr(){$('#dr').classList.remove('on');$('#ov').classList.remove('on')}
 
 /* ---------- головна ---------- */
@@ -97,49 +104,48 @@ function dash(){
    ${unp.length?unp.slice(0,5).map(o=>{const d=dd(o.due),od=d<0;return`<div class="pay ${od?'od':''}"><div class="dt">${new Date(o.due).getDate()}<small>${new Date(o.due).toLocaleDateString('uk-UA',{month:'short'})}</small></div><div><b>${o.id}</b><small class="s">${od?`Прострочено на ${-d} дн.`:d===0?'Сьогодні останній день':`Залишилось ${d} дн.`} · від ${fd(o.date)}</small></div><b class="pr">${money(otot(o))}</b><button class="btn btn-l btn-s" data-doc="${o.id}|invoice">Рахунок</button></div>`}).join(''):'<div class="empty"><b>Боргів немає</b>Усі замовлення оплачено</div>'}</section>
   <section class="card"><div class="ch"><h3 style="margin:0">Останні замовлення</h3><a href="#/orders">Уся історія</a></div><div class="tw"><table class="t"><thead><tr><th>№</th><th>Дата</th><th class="r">Сума</th><th>Статус</th><th>Оплата</th></tr></thead><tbody>${last.map(o=>`<tr data-row="${o.id}"><td><b>${o.id}</b></td><td>${fd(o.date)}</td><td class="r pr"><b>${money(otot(o))}</b></td><td>${stb(o)}</td><td>${payb(o)}</td></tr>`).join('')}</tbody></table></div></section>
  </div><div class="stk">
-  <section class="card"><h3>Швидкий пошук за артикулом</h3><form class="quick" id="qf"><input class="inp mono" id="qa" placeholder="Напр. 1043-02-D" aria-label="Артикул"><button class="btn btn-y" type="submit">В кошик</button></form><p style="color:var(--mut);font-size:13px;margin-top:8px">Або вставте список артикулів у <a class="link" href="#/quick">швидкому замовленні</a>.</p></section>
   <section class="card"><div class="ch"><h3 style="margin:0">Новини</h3><a href="#/news">Усі</a></div><div class="news">${NEWS.slice(0,3).map(n=>`<a class="nw" href="#/news"><small>${n.d}</small><b>${n.t}</b></a>`).join('')}</div></section>
-  <section class="card"><h3>Ваші умови</h3><div class="terms"><div><span>Ціни</span><b>Оптові, −${Math.round(Math.min(...ds)*100)}…${Math.round(Math.max(...ds)*100)}% від РРЦ</b></div><div><span>Оплата</span><b>Відстрочка ${ACC.defer} днів</b></div><div><span>Доставка</span><b>Безкоштовно від 15 000 ₴</b></div></div><a class="btn btn-l" style="margin-top:12px;width:100%" href="#/profile?t=terms">Умови співпраці</a></section>
  </div></div>`}
 const stb=o=>`<span class="badge ${STC[o.status]}">${o.status}</span>`;
 const payb=o=>!live(o)?'<span class="badge b-mut">—</span>':o.paid?'<span class="badge b-ok">Оплачено</span>':overdue(o)?`<span class="badge b-bad">Прострочено ${-dd(o.due)} дн.</span>`:`<span class="badge b-warn">До ${fdm(o.due)}</span>`;
-function bindDash(){
- $('#qf').onsubmit=e=>{e.preventDefault();const t=$('#qa').value.trim().toLowerCase(),p=PRODUCTS.find(x=>x.pn.toLowerCase()===t)||PRODUCTS.find(x=>x.pn.toLowerCase().includes(t));if(!t)return;if(p&&cartAdd(p.id)){toast('Додано: '+p.name);shell2();$('#qa').value=''}else toast('Артикул не знайдено або немає в наявності')};
-}
+function bindDash(){}
 
 /* ---------- каталог ---------- */
-const C={m:'all',g:null,s:null,q:'',kind:'all',stock:false,sort:'name',page:0,per:25,open:null,panel:false};
+const C={m:localStorage.getItem('tefast-cab-m')||'all',g:null,s:null,q:'',kind:'all',stock:false,sort:'name',page:0,per:25};
 const MODELS=[['Model 3','img/model-3.jpg','2018–2023'],['Model Y','img/model-y.jpg','2020–2024'],['Model S','img/model-s.jpg','2012–2016']];
+const ALL=PRODUCTS.filter(p=>!p.hid).concat([MOTHER]);
 const kindOf=p=>p.cond==='Б/В'?'bu':p.type==='Оригінал'?'or':'an';
 const KL={or:['Оригінал','o'],an:['Аналог','a'],bu:['Б/в','u']};
-const match=(p,q)=>q.toLowerCase().split(/\s+/).every(w=>(p.pn+' '+p.name+' '+p.sub+' '+p.grp).toLowerCase().includes(w));
-const base=()=>PRODUCTS.filter(p=>(C.m==='all'||p.models.includes(C.m))&&(C.kind==='all'||kindOf(p)===C.kind)&&(!C.stock||p.stock>0)&&(!C.q||match(p,C.q)));
+const match=(p,q)=>q.toLowerCase().split(/\s+/).every(w=>(p.pn+' '+(p.pnAll||'')+' '+p.name+' '+p.sub+' '+p.grp).toLowerCase().includes(w));
+const base=()=>ALL.filter(p=>(C.m==='all'||p.models.includes(C.m))&&(C.kind==='all'||kindOf(p)===C.kind)&&(!C.stock||p.stock>0)&&(!C.q||match(p,C.q)));
 function list(){
- let L=base().filter(p=>(!C.g||p.grp===C.g)&&(!C.s||p.sub===C.s));
+ const L=base().filter(p=>(!C.g||p.grp===C.g)&&(!C.s||p.sub===C.s));
  const S2={name:(a,b)=>a.name.localeCompare(b.name,'uk'),pa:(a,b)=>price(a)-price(b),pd:(a,b)=>price(b)-price(a),st:(a,b)=>b.stock-a.stock,pn:(a,b)=>a.pn.localeCompare(b.pn)};
  return L.sort(S2[C.sort])}
-function catalog(){return`<div class="ph"><h1>Каталог</h1><button class="btn btn-l" id="pt">${ic('filter')}Категорії і модель</button><button class="btn btn-l" id="ex">${ic('dl')}Прайс CSV</button></div><div class="cat" id="cr"></div>`}
+function catalog(){return`<div class="ph"><h1>Каталог</h1><button class="btn btn-l" id="ex">${ic('dl')}Прайс CSV</button></div><div class="cr" id="cr"></div>`}
 function drawCat(keep){
  const B=base(),cnt={},scnt={};B.forEach(p=>{cnt[p.grp]=(cnt[p.grp]||0)+1;scnt[p.grp+'|'+p.sub]=(scnt[p.grp+'|'+p.sub]||0)+1});
  const L=list(),pages=Math.max(1,Math.ceil(L.length/C.per));C.page=Math.min(C.page,pages-1);const rows=L.slice(C.page*C.per,C.page*C.per+C.per);
  const groups=TREE.map(t=>t.g).filter(g=>cnt[g]);
- const mcount=m=>PRODUCTS.filter(p=>m==='all'||p.models.includes(m)).length;
- $('#cr').innerHTML=`<aside class="panel ${C.panel?'on':''}" id="pn">
-  <div class="card" style="padding:12px"><h3 style="font-size:13px;margin-bottom:10px">Модель автомобіля</h3><div class="models"><button class="mod all ${C.m==='all'?'on':''}" data-m="all"><span>Усі моделі</span><small>${mcount('all')}</small></button>${MODELS.map(([m,im,y])=>`<button class="mod ${C.m===m?'on':''}" data-m="${m}"><img src="../${im}" alt=""><span>${m}<small>${y} · ${mcount(m)} поз.</small></span></button>`).join('')}</div></div>
-  <div class="card" style="padding:10px"><h3 style="font-size:13px;margin:4px 6px 8px">Розділ</h3><div class="tree"><button class="g ${!C.g?'on':''}" data-g="">Усі розділи<em>${B.length}</em></button>${groups.map(g=>{const t=TREE.find(x=>x.g===g),op=C.g===g;return`<button class="g ${op&&!C.s?'on':''}" data-g="${esc(g)}">${esc(g)}<em>${cnt[g]}</em></button>${op?`<div class="sub">${t.s.filter(s=>scnt[g+'|'+s]).map(s=>`<button class="${C.s===s?'on':''}" data-s="${esc(s)}">${esc(s)}<em>${scnt[g+'|'+s]}</em></button>`).join('')}</div>`:''}`}).join('')}</div></div></aside>
+ const mcount=m=>ALL.filter(p=>m==='all'||p.models.includes(m)).length;
+ const gi=g=>`<svg viewBox="0 0 24 24" class="i" aria-hidden="true">${(window.GICON&&GICON[g])||ICO.cat}</svg>`;
+ $('#cr').innerHTML=`<section class="card veh"><div class="vh"><b>1. Автомобіль</b><small>Покажемо лише деталі, що підходять</small></div><div class="vcs">
+  <button class="vc all ${C.m==='all'?'on':''}" data-m="all"><span class="vt"><b>Усі моделі</b><small>${mcount('all')} поз.</small></span></button>
+  ${MODELS.map(([m,im,y])=>`<button class="vc ${C.m===m?'on':''}" data-m="${m}"><img src="../${im}" alt=""><span class="vt"><b>Tesla ${m}</b><small>${y} · ${mcount(m)} поз.</small></span></button>`).join('')}</div></section>
+ <section class="card gt"><div class="vh"><b>2. Розділ</b><small>${C.m==='all'?'Усі моделі':'Tesla '+C.m}</small></div><div class="gtiles"><button class="gtl ${!C.g?'on':''}" data-g="">${ic('cat')}<b>Усі розділи</b><em>${B.length}</em></button>${groups.map(g=>`<button class="gtl ${C.g===g?'on':''}" data-g="${esc(g)}">${gi(g)}<b>${esc(g)}</b><em>${cnt[g]}</em></button>`).join('')}</div>
+  ${C.g?`<div class="chips subs"><button class="${!C.s?'on':''}" data-s="">Усі в розділі<small>${cnt[C.g]}</small></button>${TREE.find(x=>x.g===C.g).s.filter(s=>scnt[C.g+'|'+s]).map(s=>`<button class="${C.s===s?'on':''}" data-s="${esc(s)}">${esc(s)}<small>${scnt[C.g+'|'+s]}</small></button>`).join('')}</div>`:''}</section>
  <section style="display:grid;gap:12px;min-width:0">
   <div class="tool"><div class="sr">${ic('search')}<input class="inp" id="cq" value="${esc(C.q)}" placeholder="Артикул або назва, напр. 1043-02-D або бампер" aria-label="Пошук у каталозі"></div>
    <select class="inp" id="ck" aria-label="Стан"><option value="all">Усі стани</option><option value="or"${C.kind==='or'?' selected':''}>Оригінал, новий</option><option value="an"${C.kind==='an'?' selected':''}>Аналог, новий</option><option value="bu"${C.kind==='bu'?' selected':''}>Б/в</option></select>
    <select class="inp" id="cs" aria-label="Сортування">${[['name','За назвою'],['pa','Ціна ↑'],['pd','Ціна ↓'],['st','Залишок ↓'],['pn','Артикул']].map(([k,l])=>`<option value="${k}"${C.sort===k?' selected':''}>${l}</option>`).join('')}</select>
-   <label class="tgl"><input type="checkbox" id="cst" ${C.stock?'checked':''}>Лише в наявності</label></div>
-  <div class="crumb"><button data-g="" data-m="all">Каталог</button>${C.m!=='all'?`<span>/</span><b>${C.m}</b>`:''}${C.g?`<span>/</span><b>${esc(C.g)}</b>`:''}${C.s?`<span>/</span><b>${esc(C.s)}</b>`:''}<span style="margin-left:auto">Знайдено: <b>${L.length}</b></span></div>
+   <label class="tgl"><input type="checkbox" id="cst" ${C.stock?'checked':''}>Лише в наявності</label><span style="margin-left:auto;color:var(--mut)">Знайдено: <b style="color:var(--ink)">${L.length}</b> · клік по товару — опис і характеристики</span></div>
   <div class="card" style="padding:4px 4px 10px"><div class="tw"><table class="t ct"><thead><tr><th>Фото</th><th>Назва</th><th>Артикул</th><th class="r">Ваша ціна</th><th class="r">РРЦ</th><th>Залишок</th><th class="r">Кількість</th></tr></thead><tbody>
-  ${rows.map(p=>{const k=KL[kindOf(p)],st=p.stock>=10?['hi','В наявності · '+p.stock]:p.stock>0?['lo','Мало · '+p.stock]:['no','Немає'],d=Math.round(disc(p)*100);return`<tr>
+  ${rows.map(p=>{const mom=!!p.vars,k=KL[kindOf(p)],st=p.stock>=10?['hi','В наявності · '+p.stock]:p.stock>0?['lo','Мало · '+p.stock]:['no','Немає'],d=Math.round(disc(p)*100);return`<tr class="rowp" data-pid="${p.id}" tabindex="0">
    <td class="c-img">${img(p)}</td><td class="c-nm"><div class="nm">${esc(p.name)}<small><span class="${k[1]}">${k[0]}</span><span>${esc(p.models.join(', '))}</span><span>${esc(p.sub)}</span></small></div></td>
-   <td class="c-pn"><span class="mono">${p.pn}</span> <button class="cp" data-cp="${p.pn}" aria-label="Копіювати артикул">${ic('copy')}</button></td>
+   <td class="c-pn">${mom?`<span class="badge b-y">${p.vars.length} партномерів</span>`:`<span class="mono">${p.pn}</span> <button class="cp" data-cp="${p.pn}" aria-label="Копіювати артикул">${ic('copy')}</button>`}</td>
    <td class="r c-pr"><div class="p1 pr">${money(price(p))}<small>−${d}%</small></div></td><td class="r c-rrp rrp pr">${money(p.price)}</td>
    <td class="c-st"><span class="st ${st[0]}">${st[1]}</span></td>
-   <td class="c-buy"><div class="qc"><div class="qty"><button data-q="-1" aria-label="Менше">−</button><input value="1" inputmode="numeric" aria-label="Кількість" data-max="${p.stock}"><button data-q="1" aria-label="Більше">+</button></div><button class="add" data-add="${p.id}" ${p.stock?'':'disabled'} aria-label="Додати в кошик">${ic('cart')}</button></div></td></tr>`}).join('')||`<tr><td colspan="7"><div class="empty"><b>Нічого не знайдено</b>Змініть модель, розділ або пошуковий запит</div></td></tr>`}
+   <td class="c-buy">${mom?`<div class="qc"><button class="btn btn-y btn-s" data-open="${p.id}">Обрати партномер</button></div>`:`<div class="qc"><div class="qty"><button data-q="-1" aria-label="Менше">−</button><input value="1" inputmode="numeric" aria-label="Кількість" data-max="${p.stock}"><button data-q="1" aria-label="Більше">+</button></div><button class="add" data-add="${p.id}" ${p.stock?'':'disabled'} aria-label="Додати в кошик">${ic('cart')}</button></div>`}</td></tr>`}).join('')||`<tr><td colspan="7"><div class="empty"><b>Нічого не знайдено</b>Змініть модель, розділ або пошуковий запит</div></td></tr>`}
   </tbody></table></div>
   <div class="pg"><span>Рядків на сторінці:</span><select id="cpp">${[25,50,100].map(n=>`<option${C.per===n?' selected':''}>${n}</option>`).join('')}</select><span>${L.length?C.page*C.per+1:0}–${Math.min(L.length,C.page*C.per+C.per)} із ${L.length}</span><button class="btn btn-l btn-s" data-pg="-1" ${C.page?'':'disabled'}>←</button><button class="btn btn-l btn-s" data-pg="1" ${C.page<pages-1?'':'disabled'}>→</button></div></div></section>`;
  bindCat(L);
@@ -148,34 +154,41 @@ function drawCat(keep){
 function bindCat(L){
  const r=$('#cr'),re=()=>drawCat();
  r.onclick=e=>{
-  const m=e.target.closest('[data-m]');if(m){C.m=m.dataset.m;C.page=0;if(m.dataset.g===''){C.g=null;C.s=null}return re()}
-  const g=e.target.closest('[data-g]');if(g){const v=g.dataset.g||null;C.g=C.g===v&&v?null:v;C.s=null;C.page=0;return re()}
-  const s=e.target.closest('[data-s]');if(s){C.s=C.s===s.dataset.s?null:s.dataset.s;C.page=0;return re()}
+  const m=e.target.closest('[data-m]');if(m){C.m=m.dataset.m;localStorage.setItem('tefast-cab-m',C.m);C.page=0;return re()}
+  const g=e.target.closest('[data-g]');if(g){const v=g.dataset.g||null;C.g=C.g===v?null:v;C.s=null;C.page=0;return re()}
+  const s=e.target.closest('[data-s]');if(s){C.s=s.dataset.s||null;C.page=0;return re()}
   const pg=e.target.closest('[data-pg]');if(pg){C.page+=+pg.dataset.pg;re();window.scrollTo({top:0});return}
   const cp=e.target.closest('[data-cp]');if(cp)return copy(cp.dataset.cp);
   const q=e.target.closest('[data-q]');if(q){const i=q.parentNode.querySelector('input'),mx=+i.dataset.max||999;i.value=Math.max(1,Math.min(mx,(+i.value||1)+ +q.dataset.q));return}
-  const a=e.target.closest('[data-add]');if(a){const i=a.parentNode.querySelector('input'),n=Math.max(1,+i.value||1);if(cartAdd(a.dataset.add,n)){a.classList.add('done');a.innerHTML=ic('check');setTimeout(()=>{a.classList.remove('done');a.innerHTML=ic('cart')},900);shell2()}}
+  const a=e.target.closest('[data-add]');if(a){const i=a.parentNode.querySelector('input'),n=Math.max(1,+i.value||1);if(cartAdd(a.dataset.add,n)){a.classList.add('done');a.innerHTML=ic('check');setTimeout(()=>{a.classList.remove('done');a.innerHTML=ic('cart')},900);shell2()}return}
+  if(e.target.closest('.qty'))return;
+  const o=e.target.closest('[data-open]'),row=e.target.closest('[data-pid]');if(o||row)prodDr((o||row).dataset.open||row.dataset.pid);
  };
- r.onkeydown=e=>{if(e.key==='Enter'&&e.target.matches('.qty input')){e.preventDefault();e.target.closest('.qc').querySelector('[data-add]').click()}};
+ r.onkeydown=e=>{if(e.key==='Enter'&&e.target.matches('.qty input')){e.preventDefault();e.target.closest('.qc').querySelector('[data-add]').click()}else if(e.key==='Enter'&&e.target.matches('tr[data-pid]'))prodDr(e.target.dataset.pid)};
  r.onchange=e=>{const t=e.target;if(t.id==='ck'){C.kind=t.value;C.page=0;re()}else if(t.id==='cs'){C.sort=t.value;re()}else if(t.id==='cst'){C.stock=t.checked;C.page=0;re()}else if(t.id==='cpp'){C.per=+t.value;C.page=0;re()}else if(t.matches('.qty input')){const mx=+t.dataset.max||999;t.value=Math.max(1,Math.min(mx,+t.value||1))}};
  r.oninput=e=>{if(e.target.id==='cq'){C.q=e.target.value;C.page=0;drawCat(e.target.selectionStart)}};
- const pt=$('#pt');pt.onclick=()=>{C.panel=!C.panel;$('#pn').classList.toggle('on',C.panel)};
- $('#ex').onclick=()=>{const rows=[['Артикул','Назва','Модель','Стан','Ціна B2B','РРЦ','Залишок']].concat(L.map(p=>[p.pn,p.name,p.models.join('/'),KL[kindOf(p)][0],price(p),p.price,p.stock]));const b=new Blob(['﻿'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\n')],{type:'text/csv'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='tefast-b2b-price.csv';a.click()};
+ $('#ex').onclick=()=>{const rows=[['Артикул','Назва','Модель','Стан','Ціна B2B','РРЦ','Залишок']].concat(L.map(p=>[p.vars?p.pnAll:p.pn,p.name,p.models.join('/'),KL[kindOf(p)][0],price(p),p.price,p.stock]));const b=new Blob(['﻿'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\n')],{type:'text/csv'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='tefast-b2b-price.csv';a.click()};
 }
 
-/* ---------- швидке замовлення ---------- */
-let QRES=null;
-function quick(){return`<div class="ph"><h1>Швидке замовлення</h1><p>Вставте список артикулів і кількостей: по одному в рядку, через пробіл, кому або крапку з комою.</p></div>
- <div class="grid2"><section class="card qa"><h3>Список</h3><textarea class="inp" id="qt" placeholder="1043-02-D 2&#10;1457-33-C; 5&#10;1493-11-A, 1">${esc(QRES?QRES.raw:'')}</textarea><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-y" id="qc">Перевірити</button><button class="btn btn-l" id="qs">Приклад</button></div></section>
- <section class="card"><h3>Результат</h3><div id="qr">${qres()}</div></section></div>`}
-function qres(){if(!QRES)return'<div class="empty"><b>Ще нічого не перевірено</b>Вставте список і натисніть «Перевірити»</div>';
- const ok=QRES.f.filter(x=>x.p&&x.p.stock>0);
- return`<div class="fnd">${QRES.f.map(x=>x.p?`<div><span><b>${esc(x.p.name)}</b><br><small class="mono">${x.p.pn}</small></span><span>${x.q} шт. × ${money(price(x.p))}</span>${x.p.stock<x.q?`<span class="badge b-warn">Є ${x.p.stock}</span>`:'<span class="badge b-ok">ОК</span>'}</div>`:`<div class="x"><span>${esc(x.raw)}</span><span>не знайдено</span><span></span></div>`).join('')}</div>
- <button class="btn btn-y" id="qadd" style="margin-top:12px" ${ok.length?'':'disabled'}>Додати знайдені в кошик (${ok.length})</button>`}
-function bindQuick(){
- $('#qs').onclick=()=>{$('#qt').value=[PRODUCTS[0],PRODUCTS[1],PRODUCTS[2],PRODUCTS[10]].map((p,i)=>p.pn+' '+(i+1)).join('\n')+'\n0000-00-X 1'};
- $('#qc').onclick=()=>{const raw=$('#qt').value;QRES={raw,f:raw.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.split(/[\s;,]+/),pn=m[0],q=Math.max(1,parseInt(m[1])||1);return{raw:l,q,p:PRODUCTS.find(p=>p.pn.toLowerCase()===pn.toLowerCase())}})};$('#qr').innerHTML=qres();bindAdd()};
- const bindAdd=()=>{const b=$('#qadd');if(b)b.onclick=()=>{QRES.f.forEach(x=>x.p&&cartAdd(x.p.id,x.q));toast('Додано в кошик');nav('cart')}};bindAdd();
+/* ---------- картка товару (права панель) ---------- */
+function prodDr(id,vsel,tab='d'){
+ const p=ALL.find(x=>x.id===id)||P(id);if(!p)return;
+ const mom=!!p.vars,v=mom?P(vsel||p.def):p,k=KL[kindOf(p)],d=Math.round(disc(p)*100),vp=price(v),save=v.price-vp;
+ const st=v.stock>=10?['hi','В наявності · '+v.stock+' шт.']:v.stock>0?['lo','Мало · '+v.stock+' шт.']:['no','Немає в наявності'];
+ const specs=[['Артикул',mom?v.pn:p.pn],...(mom?[['Внутрішній код',v.code]]:[]),['Тип',p.type],['Стан',p.cond],['Розділ',p.grp],['Підрозділ',p.sub],['Сторона',p.side||'—'],['Вага',p.w||'—'],['Сумісні моделі',p.models.join(', ')]];
+ openDr(`<div class="hd"><div><h2>${esc(mom?p.name:p.name)}</h2><small class="mono" style="color:var(--mut)">${mom?v.pn:p.pn}</small></div><button class="btn btn-l btn-s" id="dx" aria-label="Закрити">${ic('x')}</button></div>
+ <div class="pgal"><img src="${esc(p.img)}" alt="" onerror="this.onerror=null;this.src='../logo.png'"></div>
+ <div class="chips" style="margin:10px 0"><span class="badge ${k[1]==='o'?'b-ok':k[1]==='a'?'b-info':'b-warn'}">${k[0]}</span><span class="badge b-mut">${esc(p.models.join(', '))}</span><span class="badge b-mut">${esc(p.sub)}</span></div>
+ <div class="pp"><div><small>Ваша ціна</small><b>${money(vp)}</b></div><div><small>РРЦ</small><s>${money(v.price)}</s></div><div><small>Знижка</small><b style="color:var(--ok)">−${Math.round((1-vp/v.price)*100)}%</b></div><div><small>Економія</small><b style="color:var(--ok)">${money(save)}</b></div></div>
+ ${mom?`<div class="vbk"><div class="vh"><b>Виберіть партномер</b><small>${p.vars.length} варіантів · залишок спільний</small></div><div class="chips vchips">${p.vars.map(x=>{const q=P(x);return`<button class="mono ${x===v.id?'on':''}" data-v="${x}" ${q.hit?'title="Найпопулярніший"':''}>${q.pn}${q.hit?' ★':''}${q.price!==p.price?` <small>+${money(q.price-p.price)}</small>`:''}</button>`}).join('')}</div><p class="pnote">Деталь однакова для всіх партномерів. Обирайте той, що вказаний у вашому замовленні або на старій деталі. Внутрішній код: <b class="mono">${v.code}</b></p></div>`:''}
+ <div class="buy2"><span class="st ${st[0]}">${st[1]}</span><div class="qc"><div class="qty"><button data-q="-1" aria-label="Менше">−</button><input id="dq" value="1" inputmode="numeric" data-max="${v.stock}" aria-label="Кількість"><button data-q="1" aria-label="Більше">+</button></div><button class="btn btn-y" id="da" ${v.stock?'':'disabled'}>${ic('cart')}Додати в кошик</button></div></div>
+ <div class="tabs" id="dt" style="margin-top:14px"><button data-t="d" class="${tab==='d'?'on':''}">Опис</button><button data-t="s" class="${tab==='s'?'on':''}">Характеристики</button><button data-t="c" class="${tab==='c'?'on':''}">Сумісність</button></div>
+ <div class="tpn" id="tp">${tab==='d'?`<p>${esc(p.desc)}</p><p style="margin-top:8px">Відправка в день замовлення Новою поштою або Delivery. Перед встановленням звіряйте VIN: за запитом надішлемо фото конкретного екземпляра.</p>`:tab==='s'?`<table class="spec">${specs.map(([a,b])=>`<tr><th>${a}</th><td>${esc(b)}</td></tr>`).join('')}</table>`:`<div class="compat">${MODELS.map(([m,,y])=>`<span class="${p.models.includes(m)?'y':''}">${m} · ${y}${p.models.includes(m)?' ✓':''}</span>`).join('')}</div><p class="pnote" style="margin-top:10px">Точну сумісність за VIN підтвердить менеджер.</p>`}</div>`,true);
+ $('#dx').onclick=closeDr;
+ $$('[data-v]',$('#dr')).forEach(b=>b.onclick=()=>prodDr(id,b.dataset.v,tab));
+ $$('#dt [data-t]').forEach(b=>b.onclick=()=>prodDr(id,v.id,b.dataset.t));
+ $$('#dr [data-q]').forEach(b=>b.onclick=()=>{const i=$('#dq');i.value=Math.max(1,Math.min(+i.dataset.max,(+i.value||1)+ +b.dataset.q))});
+ const da=$('#da');if(da)da.onclick=()=>{const n=Math.max(1,+$('#dq').value||1);if(cartAdd(v.id,n)){da.classList.add('done');da.innerHTML=ic('check')+'Додано';toast('Додано: '+v.name);shell2();setTimeout(()=>{da.classList.remove('done');da.innerHTML=ic('cart')+'Додати в кошик'},1100)}};
 }
 
 /* ---------- кошик ---------- */
@@ -183,7 +196,7 @@ const CO={del:'np',pay:'defer',addr:0,note:''};
 function cart(){
  const s=cartSum(),c=credit(),ok=s>=ACC.min,fee=s>=15000||CO.del==='pick'?0:CO.del==='np'?250:350,total=s+fee;
  const lim=CO.pay==='defer'&&total>c.avail,block=!S.cart.length||!ok||lim;
- if(!S.cart.length)return`<div class="ph"><h1>Кошик</h1></div><div class="card empty"><b>Кошик порожній</b>Додайте товари з <a class="link" href="#/catalog">каталогу</a> або через <a class="link" href="#/quick">швидке замовлення</a></div>`;
+ if(!S.cart.length)return`<div class="ph"><h1>Кошик</h1></div><div class="card empty"><b>Кошик порожній</b>Додайте товари з <a class="link" href="#/catalog">каталогу</a></div>`;
  return`<div class="ph"><h1>Кошик</h1><button class="btn btn-l btn-s" id="cl">Очистити</button></div>
  <div class="cartg"><div style="display:grid;gap:18px;min-width:0"><section class="card" style="padding:6px 6px 10px"><div class="tw"><table class="t"><thead><tr><th>Товар</th><th class="r">Ціна</th><th class="r">Кількість</th><th class="r">Сума</th><th></th></tr></thead><tbody>
  ${S.cart.map(i=>{const p=P(i.id);return`<tr data-id="${p.id}"><td><div style="display:flex;gap:10px;align-items:center">${img(p).replace('class="im"','class="im" style="width:44px;height:44px;border-radius:10px;object-fit:cover"')}<div><b>${esc(p.name)}</b><br><small class="mono" style="color:var(--mut)">${p.pn} · є ${p.stock}</small></div></div></td><td class="r pr">${money(price(p))}</td><td class="r"><div class="qty"><button data-d="-1" aria-label="Менше">−</button><input value="${i.q}" data-max="${p.stock}" inputmode="numeric" aria-label="Кількість"><button data-d="1" aria-label="Більше">+</button></div></td><td class="r pr"><b>${money(price(p)*i.q)}</b></td><td><button class="cp" data-rm="${p.id}" aria-label="Видалити">${ic('x')}</button></td></tr>`}).join('')}</tbody></table></div></section>
@@ -252,11 +265,25 @@ function showDoc(id,type){
  $('#docov').classList.add('on');$('#dcl').onclick=()=>$('#docov').classList.remove('on');
 }
 
-/* ---------- новини та інструкції ---------- */
-const NEWS=[{d:'12 грудня',t:'Нові надходження: фари Highland і комплекти ТО для Model Y',b:'На склад у Києві прийшли передні фари Highland (оригінал і аналог) та комплекти для планового ТО. Ціни в кабінеті вже оновлені.'},{d:'5 грудня',t:'Зимовий графік відправок',b:'У грудні замовлення, підтверджені до 16:00, відправляємо в той самий день. У вихідні відправки не здійснюються.'},{d:'28 листопада',t:'Оновлено умови для СТО з обігом від 100 000 ₴ на місяць',b:'Додаткова знижка 2% на розділи «Підвіска і трансмісія» та «Гальмівна система». Нараховується автоматично.'},{d:'15 листопада',t:'Розширення ліміту за домовленістю',b:'Збільшити кредитний ліміт можна через менеджера після трьох закритих замовлень без прострочення.'}];
-const GUIDE=[{t:'Як оформити замовлення',s:'3 хв',b:'<ol><li>Оберіть модель авто та розділ у каталозі або знайдіть деталь за артикулом.</li><li>Вкажіть кількість і натисніть кошик у рядку товару.</li><li>У кошику виберіть доставку та оплату і підтвердіть замовлення.</li></ol>'},{t:'Як працює відстрочка і кредитний ліміт',s:'2 хв',b:'<p>Відстрочка діє '+ACC.defer+' днів з дати відвантаження. Сума неоплачених замовлень входить у використаний ліміт. Після оплати ліміт звільняється. При простроченні нові замовлення у відстрочку можуть бути призупинені.</p>'},{t:'Швидке замовлення списком артикулів',s:'1 хв',b:'<p>Відкрийте «Швидке замовлення», вставте артикули з кількістю та натисніть «Перевірити». Знайдені позиції додаються в кошик одним кліком.</p>'},{t:'Де взяти рахунок і накладну',s:'1 хв',b:'<p>У «Моїх замовленнях» біля кожного замовлення є кнопки «Рахунок» і «Накладна». Накладна стає доступною після відправки. Документ можна роздрукувати або зберегти в PDF.</p>'},{t:'Повернення та гарантія',s:'2 хв',b:'<p>Нові деталі можна повернути протягом 14 днів, якщо вони не були встановлені й збережений товарний вигляд. Гарантія на нові деталі — 6 місяців, на Б/в — 14 днів. Для звернення напишіть менеджеру з номером замовлення.</p>'}];
-function news(t='n'){return`<div class="ph"><h1>Новини та інструкції</h1></div><div class="tabs" id="nt"><button data-t="n" class="${t==='n'?'on':''}">Новини</button><button data-t="g" class="${t==='g'?'on':''}">Інструкції</button></div>
- <div class="art">${(t==='n'?NEWS:GUIDE).map((x,i)=>`<details ${i===0?'open':''}><summary><span>${esc(x.t)}</span><small>${x.d||x.s}</small></summary>${x.b.startsWith('<')?x.b:'<p>'+x.b+'</p>'}</details>`).join('')}</div>`}
+/* ---------- новини та інструкції (блог) ---------- */
+const CV=[['#29282D','#FFDE01'],['#FFDE01','#29282D'],['#C0C0C0','#29282D'],['#3A393F','#fff']];
+const NEWS=[
+ {d:'12 грудня 2026',cv:'Нові надходження',t:'Нові надходження: фари Highland і комплекти ТО для Model Y',b:['На склад у Києві прийшли передні фари Highland (оригінал і аналог) та комплекти для планового ТО.','Ціни в кабінеті вже оновлені з урахуванням вашої знижки. Залишки оновлюються в реальному часі.']},
+ {d:'8 грудня 2026',cv:'Плаваючі сайлентблоки',t:'Плаваючі сайлентблоки Model 3: десять партномерів в одній картці',b:['Тепер деталь, що продається під кількома партномерами, показується одним рядком. Партномер обирається всередині картки, а залишок спільний для всіх варіантів.','Знайти деталь можна за будь-яким із партномерів у пошуку.']},
+ {d:'5 грудня 2026',cv:'Зимовий графік',t:'Зимовий графік відправок',b:['У грудні замовлення, підтверджені до 16:00, відправляємо в той самий день.','У вихідні відправки не здійснюються, самовивіз із київського складу за попереднім записом.']},
+ {d:'28 листопада 2026',cv:'Додаткова знижка 2%',t:'Додаткова знижка для СТО з обігом від 100 000 ₴ на місяць',b:['Додаткова знижка 2% діє на розділи «Підвіска і трансмісія» та «Гальмівна система».','Нараховується автоматично, окремо нічого оформлювати не потрібно.']},
+ {d:'15 листопада 2026',cv:'Кредитний ліміт',t:'Як збільшити кредитний ліміт',b:['Збільшити ліміт можна через менеджера після трьох закритих замовлень без прострочення.','Рішення приймаємо протягом одного робочого дня.']},
+ {d:'2 листопада 2026',cv:'Оновлення кабінету',t:'Оновили B2B-кабінет: новий каталог і документи',b:['Автомобіль і розділ тепер обираються у два кліки, а клік по товару відкриває опис, характеристики й сумісність.','Рахунки та накладні доступні в кожному замовленні.']}];
+const GUIDE=[
+ {d:'3 хв читання',cv:'Як оформити замовлення',t:'Як оформити замовлення',b:['1. Оберіть автомобіль і розділ у каталозі або знайдіть деталь за артикулом у рядку пошуку.','2. Клікніть по товару, щоб побачити опис і характеристики. Вкажіть кількість і додайте в кошик.','3. У кошику виберіть доставку й оплату та підтвердіть замовлення.']},
+ {d:'2 хв читання',cv:'Відстрочка і ліміт',t:'Як працюють відстрочка й кредитний ліміт',b:['Відстрочка діє '+ACC.defer+' днів з дати відвантаження. Сума неоплачених замовлень входить у використаний ліміт, після оплати ліміт звільняється.','Якщо є прострочений платіж, нові замовлення у відстрочку можуть бути призупинені до погашення.']},
+ {d:'2 хв читання',cv:'Партномери',t:'Деталь з кількома партномерами',b:['Якщо одна деталь продається під кількома партномерами, у каталозі вона показується одним рядком із позначкою «партномерів».','Відкрийте картку, оберіть потрібний партномер і додайте його в кошик. Залишок спільний, ціна зазвичай однакова.']},
+ {d:'1 хв читання',cv:'Рахунок і накладна',t:'Де взяти рахунок і накладну',b:['У «Моїх замовленнях» біля кожного замовлення є кнопки «Рахунок» і «Накладна». Накладна стає доступною після відправки.','Документ можна роздрукувати або зберегти в PDF.']},
+ {d:'2 хв читання',cv:'Повернення і гарантія',t:'Повернення та гарантія',b:['Нові деталі можна повернути протягом 14 днів, якщо вони не були встановлені й збережений товарний вигляд.','Гарантія: 6 місяців на нові деталі, 14 днів на Б/в. Для звернення напишіть менеджеру з номером замовлення.']}];
+const cover=(x,i,big)=>{const c=CV[i%CV.length];return`<div class="cv ${big?'big':''}" style="background:${c[0]};color:${c[1]}"><span>${esc(x.cv)}</span><i></i></div>`};
+function news(t='n'){const L=t==='n'?NEWS:GUIDE;return`<div class="ph"><h1>Новини та інструкції</h1></div><div class="tabs" id="nt"><button data-t="n" class="${t==='n'?'on':''}">Новини</button><button data-t="g" class="${t==='g'?'on':''}">Інструкції</button></div>
+ <div class="blog">${L.map((x,i)=>`<article class="bl" data-i="${i}" tabindex="0">${cover(x,i)}<div class="bt"><small>${x.d}</small><h3>${esc(x.t)}</h3></div></article>`).join('')}</div>`}
+function artDr(t,i){const x=(t==='n'?NEWS:GUIDE)[i];openDr(`<div class="hd"><small style="color:var(--mut)">${x.d}</small><button class="btn btn-l btn-s" id="dx" aria-label="Закрити">${ic('x')}</button></div>${cover(x,i,true)}<h2 class="at">${esc(x.t)}</h2><div class="ab">${x.b.map(p=>`<p>${esc(p)}</p>`).join('')}</div>`,true);$('#dx').onclick=closeDr}
 
 /* ---------- профіль і умови ---------- */
 function profile(t){
@@ -287,10 +314,9 @@ function view(){
  $$('.nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#/'+r));
  if(r==='dash'){v.innerHTML=dash();bindDash()}
  else if(r==='catalog'){v.innerHTML=catalog();drawCat()}
- else if(r==='quick'){v.innerHTML=quick();bindQuick()}
  else if(r==='cart'){v.innerHTML=cart();bindCart()}
  else if(r==='orders'){if(qs.get('f'))OF.f=qs.get('f');v.innerHTML=orders();bindOrders();if(qs.get('o'))orderDr(qs.get('o'))}
- else if(r==='news'){const draw=t=>{v.innerHTML=news(t);$('#nt').onclick=e=>{const b=e.target.closest('[data-t]');if(b)draw(b.dataset.t)}};draw('n')}
+ else if(r==='news'){const draw=t=>{v.innerHTML=news(t);$('#nt').onclick=e=>{const b=e.target.closest('[data-t]');if(b)draw(b.dataset.t)};$$('.bl').forEach(a=>{a.onclick=()=>artDr(t,+a.dataset.i);a.onkeydown=e=>{if(e.key==='Enter')a.click()}})};draw('n')}
  else if(r==='profile'){const t=qs.get('t')||'co';v.innerHTML=profile(t);bindProfile(t)}
  else{v.innerHTML=dash();bindDash()}
  v.onclick=e=>{const d=e.target.closest('[data-doc]');if(d){e.stopPropagation();const [id,t]=d.dataset.doc.split('|');return showDoc(id,t)}const row=e.target.closest('tr[data-row]');if(row)orderDr(row.dataset.row)};
