@@ -111,7 +111,7 @@ const payb=o=>!live(o)?'<span class="badge b-mut">—</span>':o.paid?'<span clas
 function bindDash(){}
 
 /* ---------- каталог ---------- */
-const C={m:localStorage.getItem('tefast-cab-m')||'all',g:null,s:null,q:'',kind:'all',stock:false,sort:'name',page:0,per:25};
+const C={m:'all',g:null,s:null,q:'',kind:'all',stock:false,sort:'name',page:0,per:25};
 const MODELS=[['Model 3','img/model-3.jpg','2018–2023'],['Model Y','img/model-y.jpg','2020–2024'],['Model S','img/model-s.jpg','2012–2016']];
 const ALL=PRODUCTS.filter(p=>!p.hid).concat([MOTHER]);
 const kindOf=p=>p.cond==='Б/В'?'bu':p.type==='Оригінал'?'or':'an';
@@ -128,17 +128,19 @@ function drawCat(keep){
  const L=list(),pages=Math.max(1,Math.ceil(L.length/C.per));C.page=Math.min(C.page,pages-1);const rows=L.slice(C.page*C.per,C.page*C.per+C.per);
  const groups=TREE.map(t=>t.g).filter(g=>cnt[g]);
  const mcount=m=>ALL.filter(p=>m==='all'||p.models.includes(m)).length;
+
+ const pool=ALL.filter(p=>(C.kind==='all'||kindOf(p)===C.kind)&&(!C.stock||p.stock>0)&&(!C.q||match(p,C.q)));
+ const nm=(m,g,sb)=>pool.filter(p=>(!m||p.models.includes(m))&&(!g||p.grp===g)&&(!sb||p.sub===sb)).length;
  const gi=g=>`<svg viewBox="0 0 24 24" class="i" aria-hidden="true">${(window.GICON&&GICON[g])||ICO.cat}</svg>`;
- $('#cr').innerHTML=`<section class="card veh"><div class="vh"><b>1. Автомобіль</b><small>Покажемо лише деталі, що підходять</small></div><div class="vcs">
-  <button class="vc all ${C.m==='all'?'on':''}" data-m="all"><span class="vt"><b>Усі моделі</b><small>${mcount('all')} поз.</small></span></button>
-  ${MODELS.map(([m,im,y])=>`<button class="vc ${C.m===m?'on':''}" data-m="${m}"><img src="../${im}" alt=""><span class="vt"><b>Tesla ${m}</b><small>${y} · ${mcount(m)} поз.</small></span></button>`).join('')}</div></section>
- <section class="card gt"><div class="vh"><b>2. Розділ</b><small>${C.m==='all'?'Усі моделі':'Tesla '+C.m}</small></div><div class="gtiles"><button class="gtl ${!C.g?'on':''}" data-g="">${ic('cat')}<b>Усі розділи</b><em>${B.length}</em></button>${groups.map(g=>`<button class="gtl ${C.g===g?'on':''}" data-g="${esc(g)}">${gi(g)}<b>${esc(g)}</b><em>${cnt[g]}</em></button>`).join('')}</div>
-  ${C.g?`<div class="chips subs"><button class="${!C.s?'on':''}" data-s="">Усі в розділі<small>${cnt[C.g]}</small></button>${TREE.find(x=>x.g===C.g).s.filter(s=>scnt[C.g+'|'+s]).map(s=>`<button class="${C.s===s?'on':''}" data-s="${esc(s)}">${esc(s)}<small>${scnt[C.g+'|'+s]}</small></button>`).join('')}</div>`:''}</section>
- <section style="display:grid;gap:12px;min-width:0">
+ const nodes=MODELS.map(([m,im,y])=>{const open=C.m===m;return`<div class="tm"><button class="tn m ${open&&!C.g?'on':''}" data-n="${m}||"><img src="../${im}" alt=""><span>Tesla ${m}<small>${y}</small></span><em>${nm(m)}</em><b class="ch2 ${open?'o':''}">›</b></button>${open?`<div class="tg">${TREE.map(t=>t.g).filter(g=>nm(m,g)).map(g=>{const go=C.g===g;return`<button class="tn g ${go&&!C.s?'on':''}" data-n="${m}|${esc(g)}|">${gi(g)}<span>${esc(g)}</span><em>${nm(m,g)}</em><b class="ch2 ${go?'o':''}">›</b></button>${go?`<div class="ts">${TREE.find(x=>x.g===g).s.filter(x=>nm(m,g,x)).map(x=>`<button class="tn s ${C.s===x?'on':''}" data-n="${m}|${esc(g)}|${esc(x)}"><span>${esc(x)}</span><em>${nm(m,g,x)}</em></button>`).join('')}</div>`:''}`}).join('')}</div>`:''}</div>`}).join('');
+ const crumb=[['Усі товари',''],...(C.m!=='all'?[['Tesla '+C.m,'']]:[]),...(C.g?[[C.g,'']]:[]),...(C.s?[[C.s,'']]:[])];
+ $('#cr').innerHTML=`<aside class="card tree2"><button class="tn all ${C.m==='all'?'on':''}" data-n="all||">${ic('cat')}<span>Всі товари</span><em>${pool.length}</em></button><div class="tl2">Автомобіль і розділ</div>${nodes}</aside>
+ <section style="display:grid;gap:12px;min-width:0;grid-template-columns:minmax(0,1fr)">
   <div class="tool"><div class="sr">${ic('search')}<input class="inp" id="cq" value="${esc(C.q)}" placeholder="Артикул або назва, напр. 1043-02-D або бампер" aria-label="Пошук у каталозі"></div>
    <select class="inp" id="ck" aria-label="Стан"><option value="all">Усі стани</option><option value="or"${C.kind==='or'?' selected':''}>Оригінал, новий</option><option value="an"${C.kind==='an'?' selected':''}>Аналог, новий</option><option value="bu"${C.kind==='bu'?' selected':''}>Б/в</option></select>
    <select class="inp" id="cs" aria-label="Сортування">${[['name','За назвою'],['pa','Ціна ↑'],['pd','Ціна ↓'],['st','Залишок ↓'],['pn','Артикул']].map(([k,l])=>`<option value="${k}"${C.sort===k?' selected':''}>${l}</option>`).join('')}</select>
    <label class="tgl"><input type="checkbox" id="cst" ${C.stock?'checked':''}>Лише в наявності</label><span style="margin-left:auto;color:var(--mut)">Знайдено: <b style="color:var(--ink)">${L.length}</b> · клік по товару — опис і характеристики</span></div>
+  <div class="crumb">${crumb.map((c,i)=>i<crumb.length-1?`<span>${esc(c[0])}</span><span>/</span>`:`<b>${esc(c[0])}</b>`).join('')}</div>
   <div class="card" style="padding:4px 4px 10px"><div class="tw"><table class="t ct"><thead><tr><th>Фото</th><th>Назва</th><th>Артикул</th><th class="r">Ваша ціна</th><th class="r">РРЦ</th><th>Залишок</th><th class="r">Кількість</th></tr></thead><tbody>
   ${rows.map(p=>{const mom=!!p.vars,k=KL[kindOf(p)],st=p.stock>=10?['hi','В наявності · '+p.stock]:p.stock>0?['lo','Мало · '+p.stock]:['no','Немає'],d=Math.round(disc(p)*100);return`<tr class="rowp" data-pid="${p.id}" tabindex="0">
    <td class="c-img">${img(p)}</td><td class="c-nm"><div class="nm">${esc(p.name)}<small><span class="${k[1]}">${k[0]}</span><span>${esc(p.models.join(', '))}</span><span>${esc(p.sub)}</span></small></div></td>
@@ -154,9 +156,7 @@ function drawCat(keep){
 function bindCat(L){
  const r=$('#cr'),re=()=>drawCat();
  r.onclick=e=>{
-  const m=e.target.closest('[data-m]');if(m){C.m=m.dataset.m;localStorage.setItem('tefast-cab-m',C.m);C.page=0;return re()}
-  const g=e.target.closest('[data-g]');if(g){const v=g.dataset.g||null;C.g=C.g===v?null:v;C.s=null;C.page=0;return re()}
-  const s=e.target.closest('[data-s]');if(s){C.s=s.dataset.s||null;C.page=0;return re()}
+  const n=e.target.closest('[data-n]');if(n){const [m,g,sb]=n.dataset.n.split('|');if(m==='all'){C.m='all';C.g=C.s=null}else if(!g){if(C.m===m&&!C.g){C.m='all'}else C.m=m;C.g=C.s=null}else if(!sb){C.m=m;if(C.g===g&&!C.s)C.g=null;else C.g=g;C.s=null}else{C.m=m;C.g=g;C.s=C.s===sb?null:sb}C.page=0;return re()}
   const pg=e.target.closest('[data-pg]');if(pg){C.page+=+pg.dataset.pg;re();window.scrollTo({top:0});return}
   const cp=e.target.closest('[data-cp]');if(cp)return copy(cp.dataset.cp);
   const q=e.target.closest('[data-q]');if(q){const i=q.parentNode.querySelector('input'),mx=+i.dataset.max||999;i.value=Math.max(1,Math.min(mx,(+i.value||1)+ +q.dataset.q));return}
