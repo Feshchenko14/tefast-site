@@ -127,17 +127,30 @@ h1,h2,h3,h4{font-family:var(--hf);font-weight:600;letter-spacing:-.02em;line-hei
 .prog{height:8px;background:var(--si-l);border-radius:9px;overflow:hidden;max-width:300px}.prog i{display:block;height:100%;background:var(--ok);width:0;transition:width .3s}
 @media(max-width:1000px){.sim,.cols,.cols3,.dec{grid-template-columns:1fr}.life{grid-template-columns:1fr}.st:not(:last-child)::after{display:none}.calc{grid-template-columns:repeat(2,1fr)}.tl{grid-template-columns:1fr 1fr;row-gap:24px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.adm{display:grid;grid-template-columns:360px minmax(0,1fr);gap:28px;align-items:start}
+.admform{border:1px solid var(--si-l);border-radius:16px;padding:18px}
+.inp{width:100%;min-height:42px;border:1.5px solid var(--si);border-radius:10px;padding:0 12px;background:#fff;font-weight:500}
+.inp:focus-visible{border-color:var(--ink)}
+.log{display:grid;gap:0;border:1px solid var(--si-l);border-radius:14px;max-height:260px;overflow:auto}
+.log div{padding:10px 14px;border-bottom:1px solid var(--si-l);font-size:13px}
+.log div:last-child{border:0}.log small{color:var(--mut);display:block}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.cl{display:grid;gap:6px}
+.cart .chk label.dis{opacity:.45;cursor:not-allowed}
+.cart h5{font:600 12px var(--bf);letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.tbl{display:table}
+@media(max-width:1000px){.adm{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <div class="board">
 
 <header class="intro">
- <span class="tag">ТЗ для агентства · прототип</span>
+ <span class="tag">ТЗ для агентства · прототип · версія 2</span>
  <h1>Кредитний ліміт і найближчі платежі в B2B-кабінеті</h1>
- <p>СТО працюють з відстрочкою платежу: кожному контрагенту призначено ліміт, а сума неоплачених замовлень цей ліміт займає. Нижче описано, що показуємо клієнтові, як рахуємо, що блокуємо і що має робити система. Усі суми й дати умовні, симулятор у розділі 1 працює прямо на сторінці.</p>
+ <p>СТО оплачують замовлення одним із чотирьох способів, як на сайті. Відстрочка платежу доступна для способу «Оплата на рахунок ФОП» і обмежена кредитним лімітом контрагента. Ліміт налаштовується в нашій адмінці, синхронізації з CRM немає. Нижче: що бачить клієнт, як рахуємо, як налаштовується ліміт і що має робити система. Усі суми й дати умовні, симулятори працюють прямо на сторінці.</p>
  <nav class="toc" aria-label="Розділи">
-  <a href="#s1">1 · Плашка ліміту</a><a href="#s2">2 · Найближчі платежі</a><a href="#s3">3 · Кошик</a><a href="#s4">4 · Логіка</a><a href="#s5">5 · Сповіщення</a><a href="#s6">6 · Для розробників</a><a href="#s7">7 · Відкриті питання</a><a href="#s8">8 · Приймання</a>
+  <a href="#s1">1 · Плашка ліміту</a><a href="#s2">2 · Найближчі платежі</a><a href="#s3">3 · Типи оплати й кошик</a><a href="#s4">4 · Логіка ліміту</a><a href="#s5">5 · Налаштування в адмінці</a><a href="#s6">6 · Запит на збільшення</a><a href="#s7">7 · Сповіщення</a><a href="#s8">8 · Для розробників</a><a href="#s9">9 · Рішення і питання</a><a href="#s10">10 · Приймання</a>
  </nav>
 </header>
 
@@ -149,163 +162,257 @@ h1,h2,h3,h4{font-family:var(--hf);font-weight:600;letter-spacing:-.02em;line-hei
    <label>Кредитний ліміт <output id="oL"></output><input type="range" id="rL" min="100000" max="1000000" step="50000" value="400000"></label>
    <label>Неоплачені замовлення (використано) <output id="oU"></output><input type="range" id="rU" min="0" max="1000000" step="5000" value="201668"></label>
    <label>З них прострочено <output id="oO"></output><input type="range" id="rO" min="0" max="500000" step="5000" value="101710"></label>
+   <label>Днів прострочення (найстаріший борг) <output id="oD"></output><input type="range" id="rD" min="0" max="30" step="1" value="8"></label>
    <div class="tg"><span>Ліміт призначено</span><span class="swt"><input type="checkbox" id="tS" checked><i></i></span></div>
   </div>
   <div>
    <div class="cap">Так виглядає плашка</div>
    <div class="lim" id="lim"></div>
-   <div class="empty-frame" id="ef">Плашки немає: контрагент без відстрочки. У кошику доступна лише передоплата.</div>
+   <div class="empty-frame" id="ef">Плашки немає: контрагенту не призначено ліміт. Оплата на рахунок ФОП можлива лише як передоплата.</div>
    <div class="calc" id="calc"></div>
    <div class="formula" style="margin-top:14px">
-    <em>Використано</em> = Σ сум замовлень (відстрочка, не скасовані, не сплачені)<br>
+    <em>Використано</em> = Σ сум замовлень («Оплата на рахунок ФОП» з відстрочкою, не скасовані, не сплачені)<br>
     <em>Доступно</em> = max(0, Ліміт − Використано)<br>
     <em>Прострочено</em> = Σ несплачених замовлень зі строком оплати &lt; сьогодні<br>
-    <em>% використання</em> = Використано / Ліміт × 100
+    <em>Відстрочка призупиняється</em>, якщо прострочення старшого боргу &gt; 3 днів
    </div>
   </div>
  </div></div>
  <div class="cols3">
   <div class="card"><h4>Норма</h4><p>Сірий фон, «Доступно» зелене. Прострочена сума не показується, поки вона дорівнює нулю.</p></div>
-  <div class="card"><h4>≥ 90% використано</h4><p>Жовте попередження: смуга прогресу й «Доступно» підсвічуються. Клієнт бачить, що ліміт майже вичерпано.</p></div>
-  <div class="card"><h4>Є прострочення</h4><p>Червоний фон, сума «Прострочена заборгованість» червоним. Посилання «Платежі» веде до неоплачених замовлень.</p></div>
+  <div class="card"><h4>≥ 90% використано</h4><p>Жовте попередження: смуга прогресу й «Доступно» підсвічуються. Поруч посилання «Збільшити ліміт».</p></div>
+  <div class="card"><h4>Є прострочення</h4><p>Червоний фон, прострочена сума червоним. Якщо прострочення понад 3 дні, додається мітка «Відстрочку призупинено».</p></div>
  </div>
  <div class="note"><b>Оновлення без перезавантаження.</b> Дані плашки перераховуються при завантаженні сторінки, після оформлення замовлення, оплати або зміни контрагента. Показує їх лише користувач із правом «Фінанси».</div>
 </section>
 
 <!-- 2 -->
 <section class="sec" id="s2"><h2><b>2</b>Блок «Найближчі платежі» на головній</h2>
- <p class="lead">До п'яти неоплачених замовлень. Спочатку прострочені, потім за наближенням строку. Кнопка «Рахунок» відкриває рахунок на оплату саме цього замовлення.</p>
+ <p class="lead">До п'яти неоплачених замовлень. Спочатку прострочені, потім за наближенням строку. Строк оплати рахується від дати, коли до замовлення додано ТТН. Поки ТТН немає, строку немає.</p>
  <div class="frame">
   <div class="sw" id="psw" role="tablist" aria-label="Стани блоку"></div>
   <div class="cols"><div class="pbox" id="pbox"></div>
    <div style="display:grid;gap:12px;align-content:start">
-    <div class="card"><h4>Підписи під номером замовлення</h4><ul><li><span class="badge b-bad">Прострочено на N дн.</span> строк оплати минув</li><li><span class="badge b-warn">Сьогодні останній день</span></li><li><span class="badge b-ok">Залишилось N дн.</span> все в строк</li><li><span class="badge b-mut">Строк визначиться після відвантаження</span></li></ul><p>Після підпису: «від ДД.ММ.РРРР», дата створення замовлення.</p></div>
-    <div class="card"><h4>Куди ведуть елементи</h4><ul><li>Номер замовлення: сторінка замовлення</li><li>«Рахунок»: PDF рахунку цього замовлення</li><li>«Усі неоплачені»: «Мої замовлення» з фільтром «Не сплачені»</li></ul></div>
+    <div class="card"><h4>Підписи під номером замовлення</h4><ul><li><span class="badge b-bad">Прострочено на N дн.</span> строк оплати минув</li><li><span class="badge b-warn">Сьогодні останній день</span></li><li><span class="badge b-ok">Залишилось N дн.</span> усе в строк</li><li><span class="badge b-mut">Строк визначиться після додавання ТТН</span></li></ul><p>Після підпису: «від ДД.ММ.РРРР», дата створення замовлення.</p></div>
+    <div class="card"><h4>Кнопки в рядку</h4><ul><li><b>Рахунок</b>: PDF рахунку цього замовлення.</li><li><b>Сплатити</b>: онлайн-оплата з кабінету. Після успішної оплати рядок зникає, ліміт звільняється.</li><li>Номер замовлення відкриває сторінку замовлення; «Усі неоплачені» відкриває «Мої замовлення» з фільтром «Не сплачені».</li></ul></div>
    </div></div>
  </div>
  <div class="frame"><div class="cap">Статус оплати в інших місцях</div>
-  <div class="cols"><div><p class="lead" style="margin-bottom:10px">У списку «Мої замовлення»:</p><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><b>31 340 ₴</b><b style="color:var(--bad)">Не сплачено</b><b>45 380 ₴</b><b style="color:var(--bad)">Прострочено 3 дн.</b><b>39 431 ₴</b><b style="color:var(--ok)">Сплачено</b></div></div>
-  <div><p class="lead" style="margin-bottom:10px">На сторінці замовлення, блок «Інформація по замовленню»:</p><div style="font-size:14px"><b>Статус оплати:</b> <b style="color:var(--bad)">Не сплачено</b><br><small style="color:var(--mut)">Відстрочка до 28.12.2026</small></div></div></div>
+  <div class="cols"><div><p class="lead" style="margin-bottom:10px">У списку «Мої замовлення»:</p><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><b>31 340 ₴</b><b style="color:var(--bad)">Не сплачено</b><b>45 380 ₴</b><b style="color:var(--bad)">Прострочено 3 дні</b><b>39 431 ₴</b><b style="color:var(--ok)">Сплачено</b></div></div>
+  <div><p class="lead" style="margin-bottom:10px">На сторінці замовлення, блок «Інформація по замовленню»:</p><div style="font-size:14px"><b>Спосіб оплати:</b> Оплата на рахунок ФОП<br><b>Статус оплати:</b> <b style="color:var(--bad)">Не сплачено</b><br><small style="color:var(--mut)">Відстрочка до 28.12.2026 (ТТН додано 14.12.2026)</small></div></div></div>
  </div>
 </section>
 
 <!-- 3 -->
-<section class="sec" id="s3"><h2><b>3</b>Кошик: перевірка ліміту</h2>
- <p class="lead">Якщо замовлення у відстрочку більше за доступний ліміт, кнопка «Оформити» неактивна. Доступний ліміт береться з симулятора вище. Змініть суму замовлення й спосіб оплати.</p>
+<section class="sec" id="s3"><h2><b>3</b>Типи оплати й перевірка ліміту в кошику</h2>
+ <p class="lead">Типи оплати такі самі, як на сайті. Ліміт використовує лише «Оплата на рахунок ФОП». Змініть суму, спосіб доставки й оплату, а також стан ліміту в розділі 1: кошик реагує на них одразу.</p>
  <div class="frame"><div class="cols">
   <div class="cart" id="cart"></div>
   <div class="ctl" style="align-content:start"><label>Сума замовлення <output id="oC"></output><input type="range" id="rC" min="5000" max="300000" step="1000" value="120000"></label>
-   <div class="card"><h4>Правила</h4><ul><li>Сума з доставкою &gt; доступного ліміту: «Перевищено доступний ліміт на N ₴. Оберіть передоплату або зменшіть замовлення».</li><li>Є прострочення: попередження, оформлення не блокується (див. відкрите питання 1).</li><li>Під варіантом «Відстрочка» завжди показується «Доступно в ліміті».</li><li>Сервер повторно перевіряє ліміт у момент створення замовлення.</li></ul></div></div>
+   <table class="tbl" style="font-size:13px"><tr><th>Тип оплати</th><th>Ліміт</th><th>Коли доступний</th></tr>
+    <tr><td><b>Готівка при самовивозі</b></td><td>не займає</td><td>тільки зі способом доставки «Самовивіз»</td></tr>
+    <tr><td><b>Накладений платіж</b></td><td>не займає</td><td>тільки для доставки Новою поштою</td></tr>
+    <tr><td><b>Онлайн оплата</b></td><td>не займає</td><td>завжди, оплата одразу на сайті</td></tr>
+    <tr><td><b>Оплата на рахунок ФОП</b></td><td><b>займає</b></td><td>завжди; режим залежить від ліміту, див. нижче</td></tr></table>
+  </div>
+ </div>
+ <div class="cols3" style="margin-top:20px">
+  <div class="card"><h4><span class="badge b-ok">Відстрочка</span></h4><p>Ліміт призначено, доступної суми вистачає, прострочення немає або менше 3 днів. Замовлення відправляється без оплати, строк оплати рахується від додавання ТТН.</p></div>
+  <div class="card"><h4><span class="badge b-warn">Передоплата</span></h4><p>Ліміту немає, його не вистачає або відстрочку призупинено через прострочення понад 3 дні. Рахунок оплачується до відправки, ліміт не займається.</p></div>
+  <div class="card"><h4>Правила кошика</h4><ul><li>Режим («Відстрочка» або «Передоплата») система вибирає сама й показує перед оформленням.</li><li>Клієнт може зменшити замовлення, щоб вкластися в ліміт, або обрати інший тип оплати.</li><li>Сервер повторно перевіряє ліміт при створенні замовлення.</li></ul></div>
  </div></div>
 </section>
 
 <!-- 4 -->
 <section class="sec" id="s4"><h2><b>4</b>Коли ліміт займається і звільняється</h2>
  <div class="frame"><div class="life">
-  <div class="st"><b>Оформлено</b><span class="lm u">ліміт зайнято</span><p>Замовлення у відстрочку займає всю свою суму одразу, статус «Новий».</p></div>
-  <div class="st"><b>Відвантажено</b><span class="lm u">ліміт зайнято</span><p>З дати відвантаження починає йти строк оплати: відстрочка клієнта у днях.</p></div>
+  <div class="st"><b>Оформлено</b><span class="lm u">ліміт зайнято</span><p>Замовлення «Оплата на рахунок ФОП» з відстрочкою займає всю свою суму одразу.</p></div>
+  <div class="st"><b>Додано ТТН</b><span class="lm u">ліміт зайнято</span><p>З цієї дати йде строк оплати: відстрочка контрагента у днях.</p></div>
   <div class="st"><b>Часткова оплата</b><span class="lm f">зменшує на суму оплати</span><p>Залишок займає ліміт, строк оплати залишку не змінюється.</p></div>
-  <div class="st"><b>Сплачено</b><span class="lm f">ліміт звільнено</span><p>Статус «Сплачено», замовлення зникає з «Найближчі платежі».</p></div>
+  <div class="st"><b>Сплачено</b><span class="lm f">ліміт звільнено</span><p>Замовлення зникає з «Найближчі платежі».</p></div>
   <div class="st"><b>Скасовано / повернення</b><span class="lm f">звільняється</span><p>Скасоване звільняє всю суму, повернення звільняє суму повернутого товару.</p></div>
  </div>
- <div class="note" style="margin-top:16px"><b>Передоплата</b> ліміт не займає. Замовлення в долг без призначеного ліміту оформити неможливо.</div></div>
+ <div class="note" style="margin-top:16px"><b>Як реєструється оплата без синхронізації з CRM.</b> Онлайн-оплата реєструється автоматично після підтвердження банком. Оплата на рахунок ФОП реєструється вручну в адмінці: бухгалтер вказує замовлення, суму й дату оплати. Лише після цього замовлення стає «Сплачено» і ліміт звільняється.</div></div>
+ <div class="cols">
+  <div class="card"><h4>Правило прострочення</h4><ul><li>Прострочення до 3 днів включно: лише попередження в плашці й кошику, оформлення у відстрочку працює.</li><li>Прострочення понад 3 дні: відстрочка недоступна, «Оплата на рахунок ФОП» оформлюється тільки як передоплата, поки весь прострочений борг не погашено.</li><li>Менеджер може тимчасово дозволити відстрочку попри прострочення (див. розділ 5).</li></ul></div>
+  <div class="card"><h4>Що рахується від ТТН</h4><ul><li><code>due_date = ttn_added_at + defer_days</code></li><li>Якщо ТТН змінили або видалили, строк перераховується від дати останнього додавання, а подія йде в журнал.</li><li>Самовивіз має ТТН замість накладної видачі: див. відкрите питання про самовивіз.</li></ul></div>
+ </div>
 </section>
 
 <!-- 5 -->
-<section class="sec" id="s5"><h2><b>5</b>Сповіщення про оплату</h2>
- <div class="frame"><div class="cols"><div>
-  <div class="cap">Графік нагадувань (за замовчуванням)</div>
-  <div class="tl"><div><b>−3 дні</b><small>до строку оплати</small></div><div><b>День строку</b><small>останній день</small></div><div class="r"><b>+1 день</b><small>прострочення</small></div><div class="r"><b>Кожні 3 дні</b><small>поки є борг</small></div></div>
-  <p class="lead" style="margin-top:22px">Канали: email і сповіщення в кабінеті. Клієнт вмикає й вимикає їх у профілі («Нагадування про платіж»).</p></div>
-  <div><div class="cap">Лист-нагадування</div><div class="mail"><div class="h">Тема: Нагадування про оплату: 2 замовлення · TEFAST</div><p>Доброго дня! Нагадуємо про замовлення, строк оплати яких наближається:</p>
-   <table><tr><td>TF-1041 · до 21.12.2026</td><td>45 380 ₴</td></tr><tr><td>TF-1046 · до 26.12.2026</td><td>23 238 ₴</td></tr></table><p>Рахунки доступні в кабінеті. <b style="text-decoration:underline">Відкрити платежі</b></p></div></div>
+<section class="sec" id="s5"><h2><b>5</b>Як налаштовується ліміт для контрагента (адмінка)</h2>
+ <p class="lead">Ліміт ведеться тільки в нашій адмінці, у картці контрагента, вкладка «Фінанси». Змініть значення і натисніть «Зберегти»: клієнтська плашка праворуч оновлюється, а в журнал зміни додається запис.</p>
+ <div class="frame"><div class="adm">
+  <form class="ctl admform" id="af" onsubmit="return false">
+   <div class="cap">Картка контрагента · СТО «Автотех Київ» · B2B-0147 · вкладка «Фінанси»</div>
+   <label>Кредитний ліміт, ₴<input type="number" class="inp" id="aL" value="400000" min="0" step="10000"></label>
+   <label>Відстрочка, днів<select class="inp" id="aD"><option>7</option><option selected>14</option><option>21</option><option>30</option></select></label>
+   <label>Статус відстрочки<select class="inp" id="aS"><option value="on">Активна</option><option value="pause">Призупинена вручну</option><option value="off">Вимкнена (лише передоплата)</option></select></label>
+   <div class="tg"><span>Дозволити відстрочку попри прострочення</span><span class="swt"><input type="checkbox" id="aO"><i></i></span></div>
+   <label id="aOw" style="display:none">Діє до<input type="date" class="inp" id="aOd"></label>
+   <label>Причина або примітка<input class="inp" id="aN" placeholder="Напр.: клієнт підтвердив оплату до п'ятниці"></label>
+   <button class="btn btn-y" id="aB" type="button">Зберегти</button>
+   <small id="aErr" style="color:var(--bad);display:none"></small>
+  </form>
+  <div style="display:grid;gap:14px;align-content:start;min-width:0">
+   <div><div class="cap">Що побачить клієнт</div><div class="lim" id="alim"></div><div class="chips" id="achips" style="margin-top:8px"></div></div>
+   <div><div class="cap">Журнал змін</div><div class="log" id="alog"></div></div>
+  </div>
  </div></div>
+ <div class="cols3">
+  <div class="card"><h4>Поля картки</h4><ul><li><b>Кредитний ліміт</b>: сума в гривнях; 0 означає, що відстрочки немає.</li><li><b>Відстрочка, днів</b>: строк від додавання ТТН.</li><li><b>Статус відстрочки</b>: активна, призупинена вручну, вимкнена.</li><li><b>Ручний дозвіл</b>: працює попри прострочення, обов'язково з датою закінчення й причиною.</li></ul></div>
+  <div class="card"><h4>Хто що може</h4><ul><li><b>Менеджер B2B</b>: змінює ліміт до порогу, призначеного власником (наприклад, до 500 000 ₴), призупиняє відстрочку.</li><li><b>Керівник або фінансовий директор</b>: будь-який ліміт, ручний дозвіл при прострочені.</li><li><b>Бухгалтер</b>: реєструє оплати, ліміт не змінює.</li></ul></div>
+  <div class="card"><h4>Правила й журнал</h4><ul><li>Кожна зміна пишеться в журнал: хто, коли, старе й нове значення, причина.</li><li>Ліміт не можна зробити меншим за вже використану суму без підтвердження («Використано 201 668 ₴, нові замовлення в долг будуть недоступні»).</li><li>Ручний дозвіл автоматично скасовується в дату закінчення.</li><li>Новому контрагенту відстрочка вимкнена, поки менеджер не призначить ліміт.</li></ul></div>
+ </div>
 </section>
 
 <!-- 6 -->
-<section class="sec" id="s6"><h2><b>6</b>Для технічного спеціаліста</h2>
- <div class="frame"><div class="cap">Дані по контрагенту і замовленню</div><table class="tbl">
-  <tr><th>Поле</th><th>Опис</th></tr>
-  <tr><td><code>counterparty_id</code></td><td>Контрагент. Ліміт і борг рахуються на контрагента, не на користувача.</td></tr>
-  <tr><td><code>credit_limit</code>, <code>defer_days</code></td><td>Кредитний ліміт у гривнях і строк відстрочки у днях. Джерело: облікова система.</td></tr>
-  <tr><td><code>order.payment_method</code></td><td><code>defer</code> або <code>prepay</code></td></tr>
-  <tr><td><code>order.payment_status</code></td><td><code>unpaid</code>, <code>partial</code>, <code>paid</code>; плюс <code>paid_amount</code></td></tr>
-  <tr><td><code>order.shipped_at</code>, <code>due_date</code></td><td><code>due_date = shipped_at + defer_days</code>. До відвантаження строку немає.</td></tr>
- </table></div>
- <div class="frame"><div class="cap">Запити</div><table class="tbl">
-  <tr><th>Запит</th><th>Відповідь</th></tr>
-  <tr><td><code>GET /b2b/counterparties/{id}/credit</code></td><td><code>{limit, used, available, overdue, defer_days, updated_at}</code></td></tr>
-  <tr><td><code>GET /b2b/counterparties/{id}/payments/upcoming?limit=5</code></td><td>Список: <code>order_id, created_at, due_date, amount_due, days_left</code>. Від'ємний <code>days_left</code> означає прострочення.</td></tr>
-  <tr><td><code>GET /b2b/orders/{id}/invoice</code></td><td>PDF рахунку на оплату</td></tr>
-  <tr><td>Створення замовлення</td><td>Повторна перевірка ліміту на сервері; помилка <code>credit_limit_exceeded</code> із сумою перевищення.</td></tr>
- </table></div>
+<section class="sec" id="s6"><h2><b>6</b>Запит на збільшення ліміту з кабінету</h2>
+ <p class="lead">Клієнт сам подає заявку, менеджер розглядає її в адмінці. Спробуйте обидві сторони нижче.</p>
+ <div class="frame"><div class="cols">
+  <div class="pbox" id="rq"><div class="ch"><h4>Запит на збільшення ліміту</h4><span class="badge b-mut" id="rqS">Нова заявка</span></div>
+   <div class="ctl">
+    <label>Бажаний ліміт <output id="oR">600 000 ₴</output><input type="range" id="rR" min="450000" max="1500000" step="50000" value="600000"></label>
+    <label>Причина<select class="inp" id="rRe"><option>Зросли обсяги замовлень</option><option>Сезонна закупівля</option><option>Нове СТО або розширення</option><option>Інше</option></select></label>
+    <label>Коментар<input class="inp" id="rC2" placeholder="За бажанням"></label>
+    <button class="btn btn-y" id="rB" type="button">Надіслати запит</button>
+   </div><p class="pnote" id="rM" style="margin-top:10px;font-size:13px;color:var(--mut)"></p></div>
+  <div class="pbox" id="mq"><div class="ch"><h4>Менеджер: заявки на ліміт</h4><span class="badge b-mut">Адмінка</span></div>
+   <div id="mqB" class="empty"><b>Нових заявок немає</b>Заявка з'явиться тут після відправки</div></div>
+ </div></div>
  <div class="cols3">
-  <div class="card"><h4>Синхронізація</h4><ul><li>Оплати, повернення й зміни ліміту приходять з облікової системи (RoApp/1С).</li><li>Затримка до 15 хвилин, краще подією.</li><li>Якщо система недоступна: «Дані оновлено ДД.ММ о ЧЧ:ММ».</li></ul></div>
-  <div class="card"><h4>Права й безпека</h4><ul><li>Лімит і платежі бачать лише користувачі з правом «Фінанси».</li><li>Кожен запит перевіряє, що контрагент належить поточному користувачу.</li></ul></div>
-  <div class="card"><h4>Журнал</h4><ul><li>Історія змін ліміту: хто, коли, старе й нове значення.</li><li>Історія оплат по замовленню.</li><li>Використаний ліміт не зберігається окремо, а рахується із замовлень.</li></ul></div>
+  <div class="card"><h4>Де кнопка</h4><ul><li>У плашці ліміту: «Збільшити ліміт».</li><li>У кошику, коли ліміту не вистачає.</li><li>Доступна тільки користувачам із правом «Фінанси».</li></ul></div>
+  <div class="card"><h4>Правила заявки</h4><ul><li>Одна активна заявка на контрагента.</li><li>Поля: бажана сума, причина, коментар.</li><li>Статуси: «На розгляді», «Схвалено», «Схвалено на меншу суму», «Відхилено» з причиною.</li><li>Після рішення клієнт отримує лист і сповіщення в кабінеті; при схваленні ліміт змінюється автоматично й іде запис у журнал.</li></ul></div>
+  <div class="card"><h4>Обмеження</h4><ul><li>Нова заявка не раніше ніж через 30 днів після відхиленої.</li><li>Не можна подати заявку при прострочені понад 3 дні.</li><li>Бажана сума понад поріг менеджера йде на підтвердження керівнику.</li></ul></div>
  </div>
 </section>
 
 <!-- 7 -->
-<section class="sec" id="s7"><h2><b>7</b>Відкриті питання: пропозиція за замовчуванням</h2>
- <div class="dec">
-  <div><h4>1. Блокувати відстрочку при прострочені?</h4><span class="rec">Пропозиція</span><p>Прострочення понад 3 дні: відстрочка недоступна, лишається передоплата, поки борг не погашено. Менше 3 днів: лише попередження.</p></div>
-  <div><h4>2. Від якої дати рахувати строк оплати?</h4><span class="rec">Пропозиція</span><p>Від дати відвантаження. У прототипі для простоти від дати створення.</p></div>
-  <div><h4>3. Один ліміт на контрагента чи на клієнта?</h4><span class="rec">Пропозиція</span><p>На контрагента, як в обліковій системі. Перемикач контрагента вгорі кабінету змінює плашку.</p></div>
-  <div><h4>4. Загальний платіж без прив'язки до замовлення</h4><span class="rec">Пропозиція</span><p>Закривати найстаріші замовлення першими, ручне коригування у менеджера.</p></div>
-  <div><h4>5. Онлайн-оплата рахунку з кабінету?</h4><span class="rec">Пропозиція</span><p>На першому етапі лише рахунок для банку. Еквайринг додає статуси оплати, тому окремий етап.</p></div>
-  <div><h4>6. Запит на збільшення ліміту</h4><span class="rec">Пропозиція</span><p>Кнопка «Збільшити ліміт» у плашці надсилає заявку менеджеру, рішення за ним.</p></div>
- </div>
+<section class="sec" id="s7"><h2><b>7</b>Сповіщення</h2>
+ <div class="frame"><div class="cols"><div>
+  <div class="cap">Клієнту: нагадування про оплату (за замовчуванням)</div>
+  <div class="tl"><div><b>−3 дні</b><small>до строку оплати</small></div><div><b>День строку</b><small>останній день</small></div><div class="r"><b>+1 день</b><small>прострочення</small></div><div class="r"><b>Кожні 3 дні</b><small>поки є борг</small></div></div>
+  <p class="lead" style="margin-top:22px">Канали: email і сповіщення в кабінеті. Клієнт вмикає й вимикає їх у профілі. Додатково: підтвердження онлайн-оплати та рішення за заявкою на ліміт.</p>
+  <div class="card" style="margin-top:12px"><h4>Менеджеру й бухгалтеру</h4><ul><li>Нова заявка на збільшення ліміту.</li><li>Контрагент перейшов у прострочення понад 3 дні, відстрочка призупинена.</li><li>Використано 90% і більше ліміту.</li><li>Ручний дозвіл закінчується завтра.</li></ul></div></div>
+  <div><div class="cap">Лист-нагадування</div><div class="mail"><div class="h">Тема: Нагадування про оплату: 2 замовлення · TEFAST</div><p>Доброго дня! Нагадуємо про замовлення, строк оплати яких наближається:</p>
+   <table><tr><td>TF-1041 · до 21.12.2026</td><td>45 380 ₴</td></tr><tr><td>TF-1046 · до 26.12.2026</td><td>23 238 ₴</td></tr></table><p>Сплатити онлайн або завантажити рахунок: <b style="text-decoration:underline">Відкрити платежі</b></p></div></div>
+ </div></div>
 </section>
 
 <!-- 8 -->
-<section class="sec" id="s8"><h2><b>8</b>Критерії приймання</h2>
+<section class="sec" id="s8"><h2><b>8</b>Для технічного спеціаліста</h2>
+ <div class="frame"><div class="cap">Дані</div><table class="tbl">
+  <tr><th>Сутність і поле</th><th>Опис</th></tr>
+  <tr><td><code>counterparty.credit_limit</code></td><td>Ліміт, ₴. Ведеться в нашій адмінці, зовнішніх джерел немає.</td></tr>
+  <tr><td><code>counterparty.defer_days</code>, <code>defer_status</code></td><td>Строк відстрочки; <code>active</code>, <code>paused</code>, <code>off</code>.</td></tr>
+  <tr><td><code>counterparty.defer_override_until</code>, <code>override_reason</code></td><td>Ручний дозвіл попри прострочення, дата закінчення обов'язкова.</td></tr>
+  <tr><td><code>order.payment_type</code></td><td><code>cash_pickup</code> («Готівка при самовивозі»), <code>cod</code> («Накладений платіж»), <code>online</code> («Онлайн оплата»), <code>fop</code> («Оплата на рахунок ФОП»).</td></tr>
+  <tr><td><code>order.fop_mode</code></td><td><code>defer</code> або <code>prepay</code>: режим, обраний системою при оформленні й збережений у замовленні.</td></tr>
+  <tr><td><code>order.payment_status</code>, <code>paid_amount</code></td><td><code>unpaid</code>, <code>partial</code>, <code>paid</code>.</td></tr>
+  <tr><td><code>order.ttn_added_at</code>, <code>due_date</code></td><td><code>due_date = ttn_added_at + defer_days</code>; порожнє, поки немає ТТН.</td></tr>
+  <tr><td><code>payment</code></td><td><code>order_id, amount, paid_at, source</code> (<code>online</code> або <code>manual</code>), <code>created_by</code>.</td></tr>
+  <tr><td><code>limit_request</code></td><td><code>counterparty_id, requested_amount, reason, comment, status, decided_by, decision_comment</code>.</td></tr>
+  <tr><td><code>credit_log</code></td><td>Журнал змін ліміту, статусу, ручного дозволу, рішень за заявками.</td></tr>
+ </table>
+ <p class="pnote" style="margin-top:10px;font-size:13px;color:var(--mut)">Використаний ліміт, доступний ліміт і прострочення не зберігаються окремо, а рахуються із замовлень і платежів, щоб не розходитися з ними.</p></div>
+ <div class="frame"><div class="cap">Запити</div><table class="tbl">
+  <tr><th>Запит</th><th>Відповідь</th></tr>
+  <tr><td><code>GET /b2b/counterparties/{id}/credit</code></td><td><code>{limit, used, available, overdue, overdue_days, defer_days, defer_status, blocked, updated_at}</code></td></tr>
+  <tr><td><code>GET /b2b/counterparties/{id}/payments/upcoming?limit=5</code></td><td><code>order_id, created_at, due_date, amount_due, days_left</code>; від'ємне <code>days_left</code> означає прострочення; без ТТН <code>due_date = null</code>.</td></tr>
+  <tr><td><code>POST /b2b/orders/{id}/pay-online</code></td><td>Створює платіж в еквайрингу, повертає посилання на оплату. Оплата підтверджується callback'ом банку.</td></tr>
+  <tr><td><code>GET /b2b/orders/{id}/invoice</code></td><td>PDF рахунку на оплату.</td></tr>
+  <tr><td><code>POST /b2b/counterparties/{id}/limit-requests</code></td><td>Створення заявки на збільшення ліміту.</td></tr>
+  <tr><td>Створення замовлення</td><td>Сервер сам визначає <code>fop_mode</code> і повторно перевіряє ліміт.</td></tr>
+  <tr><td>Адмінка: <code>PATCH /admin/counterparties/{id}/credit</code>, <code>POST /admin/orders/{id}/payments</code></td><td>Зміна ліміту й статусу з обов'язковою причиною; реєстрація ручної оплати (сума, дата).</td></tr>
+ </table></div>
+ <div class="cols3">
+  <div class="card"><h4>Права й безпека</h4><ul><li>Ліміт і платежі бачать лише користувачі контрагента з правом «Фінанси».</li><li>Кожен запит перевіряє, що контрагент належить поточному користувачу.</li><li>В адмінці права розділені на ролі: менеджер B2B, керівник, бухгалтер.</li></ul></div>
+  <div class="card"><h4>Фонові задачі</h4><ul><li>Щоденний перерахунок прострочення й автоматична призупинка відстрочки.</li><li>Нагадування клієнтам за графіком.</li><li>Скасування ручного дозволу в дату закінчення.</li></ul></div>
+  <div class="card"><h4>Онлайн-оплата</h4><ul><li>Еквайринг підключається окремо, потрібні тестовий режим і callback.</li><li>Оплата на суму замовлення; часткова онлайн-оплата не підтримується на першому етапі.</li></ul></div>
+ </div>
+</section>
+
+<!-- 9 -->
+<section class="sec" id="s9"><h2><b>9</b>Рішення й відкриті питання</h2>
+ <div class="cap">Погоджено</div>
+ <div class="dec" id="dec1"></div>
+ <div class="cap" style="margin-top:12px">Відкриті питання (потрібне рішення до розробки)</div>
+ <div class="dec" id="dec2"></div>
+</section>
+
+<!-- 10 -->
+<section class="sec" id="s10"><h2><b>10</b>Критерії приймання</h2>
  <div class="prog" id="prog" aria-hidden="true"><i></i></div>
  <div class="acc" id="acc"></div>
 </section>
 </div>
-
 <script>
 (()=>{
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const money=n=>Math.round(n).toLocaleString('uk-UA').replace(/\u00a0/g,' ')+' ₴';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
-/* ---------- 1. симулятор ---------- */
-const S={L:400000,U:201668,O:101710,on:true};
+/* ---- спільний розрахунок ---- */
+function calc(L,U,O,D,on,status,ovr){
+ const av=Math.max(0,L-U),pct=L?Math.min(100,U/L*100):0;
+ const stop=D>3&&O>0&&!ovr;
+ const off=!on||L<=0||status!=='on';
+ return{av,pct,warn:pct>=90,stop,off,deferOK:!off&&!stop};
+}
+function bannerHTML(L,U,O,D,c,ovr){
+ return `<span>Узгоджена сума ліміту: <b class="ok">${money(L)}</b></span><span>Використано: <b>${money(U)}</b></span><span>Доступно: <b class="${c.warn?'wn':'ok'}">${money(c.av)}</b></span>${O>0?`<span>Прострочена заборгованість: <b class="no">${money(O)}</b>${D>0?` · ${D} дн.`:''}</span>`:''}${c.stop?`<span class="badge b-bad">Відстрочку призупинено</span>`:ovr&&O>0&&D>3?`<span class="badge b-info">Ручний дозвіл</span>`:''}<div class="bar" title="${Math.round(c.pct)}% ліміту"><i class="${c.warn?'w':''}" style="width:${c.pct}%"></i></div><a href="#s6">Збільшити ліміт</a>`;
+}
+
+/* ---- 1. симулятор ---- */
+const S={L:400000,U:201668,O:101710,D:8,on:true};
 function sim(){
- S.L=+$('#rL').value;S.U=+$('#rU').value;S.O=Math.min(+$('#rO').value,S.U);S.on=$('#tS').checked;
- $('#rO').max=Math.max(0,S.U);if(+$('#rO').value>S.U)$('#rO').value=S.U;
- $('#oL').textContent=money(S.L);$('#oU').textContent=money(S.U);$('#oO').textContent=money(S.O);
- const av=Math.max(0,S.L-S.U),pct=Math.min(100,S.U/S.L*100),w=pct>=90;
- const l=$('#lim');l.className='lim'+(S.O>0?' bad':w?' warn':'');
+ S.L=+$('#rL').value;S.U=+$('#rU').value;S.on=$('#tS').checked;
+ $('#rO').max=S.U;if(+$('#rO').value>S.U)$('#rO').value=S.U;
+ S.O=+$('#rO').value;S.D=S.O>0?+$('#rD').value:0;
+ $('#rD').disabled=S.O===0;
+ $('#oL').textContent=money(S.L);$('#oU').textContent=money(S.U);$('#oO').textContent=money(S.O);$('#oD').textContent=S.D+' дн.';
+ const c=calc(S.L,S.U,S.O,S.D,S.on,'on',false);
+ const l=$('#lim');l.className='lim'+(S.O>0&&S.D>0?' bad':S.O>0?' bad':c.warn?' warn':'');
  $('#ef').style.display=S.on?'none':'block';l.style.display=S.on?'':'none';
- l.innerHTML=`<span>Узгоджена сума ліміту: <b class="ok">${money(S.L)}</b></span><span>Використано: <b>${money(S.U)}</b></span><span>Доступно: <b class="${w?'wn':'ok'}">${money(av)}</b></span>${S.O>0?`<span>Прострочена заборгованість: <b class="no">${money(S.O)}</b></span>`:''}<div class="bar" title="${Math.round(pct)}% ліміту"><i class="${w?'w':''}" style="width:${pct}%"></i></div><a href="#s2">Платежі</a>`;
- $('#calc').innerHTML=`<div><small>Використано</small><b>${money(S.U)}</b></div><div><small>Доступно</small><b>${money(av)}</b></div><div><small>Прострочено</small><b>${money(S.O)}</b></div><div><small>% використання</small><b>${Math.round(pct)}%</b></div>`;
+ l.innerHTML=bannerHTML(S.L,S.U,S.O,S.D,c,false);
+ $('#calc').innerHTML=`<div><small>Використано</small><b>${money(S.U)}</b></div><div><small>Доступно</small><b>${money(c.av)}</b></div><div><small>Відстрочка</small><b>${c.deferOK?'Доступна':'Недоступна'}</b></div><div><small>% використання</small><b>${Math.round(c.pct)}%</b></div>`;
  cart();
 }
-['rL','rU','rO','tS'].forEach(i=>$('#'+i).addEventListener('input',sim));
+['rL','rU','rO','rD','tS'].forEach(i=>$('#'+i).addEventListener('input',sim));
 
-/* ---------- 3. кошик ---------- */
+/* ---- 3. кошик ---- */
+const CO={del:'np',pay:'fop'};
+const PT=[['cash','Готівка при самовивозі','Оплата в точці видачі'],['cod','Накладений платіж','Оплата при отриманні в Новій пошті'],['online','Онлайн оплата','Оплата карткою на сайті'],['fop','Оплата на рахунок ФОП','Безготівковий рахунок. Відстрочка в межах ліміту']];
 function cart(){
  const sum=+$('#rC').value;$('#oC').textContent=money(sum);
- const pay=($('input[name=py]:checked')||{}).value||'defer',fee=sum>=15000?0:250,total=sum+fee,av=S.on?Math.max(0,S.L-S.U):0;
- const over=pay==='defer'&&(!S.on||total>av);
+ const fee=CO.del==='pick'||sum>=15000?0:250,total=sum+fee;
+ const c=calc(S.L,S.U,S.O,S.D,S.on,'on',false);
+ const allowed=k=>k==='cash'?CO.del==='pick':k==='cod'?CO.del==='np':true;
+ if(!allowed(CO.pay))CO.pay='fop';
+ let mode='',why='';
+ if(CO.pay==='fop'){
+  if(!S.on||S.L<=0){mode='pre';why='Для контрагента не призначено ліміт.'}
+  else if(c.stop){mode='pre';why=`Прострочення ${S.D} дн. (понад 3). Відстрочка недоступна, поки борг ${money(S.O)} не погашено.`}
+  else if(total>c.av){mode='pre';why=`Сума перевищує доступний ліміт ${money(c.av)} на ${money(total-c.av)}.`}
+  else mode='defer';
+ }
  $('#cart').innerHTML=`<h4 style="font-size:15px">Ваше замовлення</h4><div class="row"><span>Товари</span><b>${money(sum)}</b></div><div class="row"><span>Доставка</span><b>${fee?money(fee):'Безкоштовно'}</b></div><div class="row g"><span>Разом</span><span>${money(total)}</span></div>
- <div class="chk"><label><input type="radio" name="py" value="defer" ${pay==='defer'?'checked':''}><span><b>Відстрочка 14 днів</b><small>Доступно в ліміті: ${S.on?money(av):'ліміт не призначено'}</small></span></label><label><input type="radio" name="py" value="pre" ${pay==='pre'?'checked':''}><span><b>Передоплата за рахунком</b><small>Ліміт не використовується</small></span></label></div>
- ${over?`<div class="alert bad">${S.on?`Перевищено доступний ліміт на ${money(total-av)}. Оберіть передоплату або зменшіть замовлення.`:'Для цього контрагента відстрочка недоступна. Оберіть передоплату.'}</div>`:''}
- ${S.on&&S.O>0&&pay==='defer'?`<div class="alert warn">Є прострочений платіж ${money(S.O)}. Менеджер може попросити погасити його перед відправкою.</div>`:''}
- <button class="btn btn-y" ${over?'disabled':''} style="min-height:48px">Оформити замовлення</button>`;
- $$('input[name=py]',$('#cart')).forEach(i=>i.onchange=cart);
+ <h5>Доставка</h5><div class="chk"><label><input type="radio" name="dl" value="np" ${CO.del==='np'?'checked':''}><span><b>Нова пошта</b></span></label><label><input type="radio" name="dl" value="pick" ${CO.del==='pick'?'checked':''}><span><b>Самовивіз</b></span></label></div>
+ <h5>Тип оплати</h5><div class="chk">${PT.map(p=>`<label class="${allowed(p[0])?'':'dis'}"><input type="radio" name="py" value="${p[0]}" ${CO.pay===p[0]?'checked':''} ${allowed(p[0])?'':'disabled'}><span><b>${p[1]}</b><small>${p[2]}</small></span></label>`).join('')}</div>
+ ${CO.pay==='fop'?(mode==='defer'?`<div class="alert ok">Відстрочка ${14} днів від додавання ТТН. Ліміт: після замовлення доступно ${money(c.av-total)}.</div>`:`<div class="alert bad">Режим: передоплата. ${why} Рахунок потрібно оплатити до відправки.</div>`):`<div class="alert warn" style="background:var(--soft);color:var(--ink)">Цей тип оплати не використовує кредитний ліміт.</div>`}
+ ${S.on&&S.O>0&&S.D>0&&S.D<=3&&CO.pay==='fop'?`<div class="alert warn">Є прострочений платіж ${money(S.O)} (${S.D} дн.). Попередження: після 3 днів відстрочка буде недоступна.</div>`:''}
+ <button class="btn btn-y" style="min-height:48px">${CO.pay==='online'?'Перейти до оплати':'Оформити замовлення'}</button>`;
+ $$('input[name=py],input[name=dl]',$('#cart')).forEach(i=>i.onchange=()=>{CO[i.name==='py'?'pay':'del']=i.value;cart()});
 }
 $('#rC').addEventListener('input',cart);
 
-/* ---------- 2. платежі ---------- */
-const pay=(d,n,txt,amt,cls)=>`<div class="pay ${cls||''}"><div class="dt">${d[0]}<small>${d[1]}</small></div><div><b>${n}</b><span class="s">${txt}</span></div><span class="am">${amt}</span><button class="btn btn-l btn-s">Рахунок</button></div>`;
+/* ---- 2. платежі ---- */
+const pay=(d,n,txt,amt,cls)=>`<div class="pay ${cls||''}"><div class="dt">${d[0]}<small>${d[1]}</small></div><div><b>${n}</b><span class="s">${txt}</span></div><span class="am">${amt}</span><span style="display:flex;gap:6px"><button class="btn btn-l btn-s">Рахунок</button><button class="btn btn-y btn-s">Сплатити</button></span></div>`;
 const PST=[
- ['Різні строки',()=>pay([7,'груд.'],'TF-1033','Прострочено на 8 дн. · від 23.11.2026','48 990 ₴','od')+pay([14,'груд.'],'TF-1037','Прострочено на 1 дн. · від 30.11.2026','52 720 ₴','od')+pay([21,'груд.'],'TF-1041','Залишилось 6 дн. · від 07.12.2026','45 380 ₴')+pay([26,'груд.'],'TF-1046','Залишилось 11 дн. · від 12.12.2026','23 238 ₴')+pay([28,'груд.'],'TF-1048','Залишилось 13 дн. · від 14.12.2026','31 340 ₴')],
- ['Останній день',()=>pay([15,'груд.'],'TF-1041','Сьогодні останній день · від 01.12.2026','45 380 ₴','td')+pay([26,'груд.'],'TF-1046','Залишилось 11 дн. · від 12.12.2026','23 238 ₴')],
- ['Тільки в строк',()=>pay([21,'груд.'],'TF-1041','Залишилось 6 дн. · від 07.12.2026','45 380 ₴')+pay([28,'груд.'],'TF-1048','Залишилось 13 дн. · від 14.12.2026','31 340 ₴')],
- ['До відвантаження',()=>pay(['—',''],'TF-1052','Термін оплати визначиться після відвантаження · від 15.12.2026','12 600 ₴')],
+ ['Різні строки',()=>pay([7,'груд.'],'TF-1033','Прострочено на 8 дн. · ТТН від 23.11.2026','48 990 ₴','od')+pay([14,'груд.'],'TF-1037','Прострочено на 1 дн. · ТТН від 30.11.2026','52 720 ₴','od')+pay([21,'груд.'],'TF-1041','Залишилось 6 дн. · ТТН від 07.12.2026','45 380 ₴')+pay([26,'груд.'],'TF-1046','Залишилось 11 дн. · ТТН від 12.12.2026','23 238 ₴')+pay([28,'груд.'],'TF-1048','Залишилось 13 дн. · ТТН від 14.12.2026','31 340 ₴')],
+ ['Останній день',()=>pay([15,'груд.'],'TF-1041','Сьогодні останній день · ТТН від 01.12.2026','45 380 ₴','td')+pay([26,'груд.'],'TF-1046','Залишилось 11 дн. · ТТН від 12.12.2026','23 238 ₴')],
+ ['Тільки в строк',()=>pay([21,'груд.'],'TF-1041','Залишилось 6 дн. · ТТН від 07.12.2026','45 380 ₴')+pay([28,'груд.'],'TF-1048','Залишилось 13 дн. · ТТН від 14.12.2026','31 340 ₴')],
+ ['Без ТТН',()=>pay(['—',''],'TF-1052','Термін оплати визначиться після додавання ТТН','12 600 ₴')],
  ['Часткова оплата',()=>pay([21,'груд.'],'TF-1041','Залишилось 6 дн. · оплачено 20 000 ₴ з 45 380 ₴','25 380 ₴')],
  ['Боргів немає',()=>'<div class="empty"><b>Боргів немає</b>Усі замовлення оплачено</div>'],
  ['Завантаження',()=>'<div class="skel" style="display:grid;gap:14px;padding:10px 0"><i style="width:60%"></i><i style="width:85%"></i><i style="width:40%"></i><i style="width:75%"></i></div>']
@@ -317,19 +424,85 @@ function drawP(){
 }
 $('#psw').onclick=e=>{const b=e.target.closest('[data-i]');if(b){pc=+b.dataset.i;drawP()}};
 
-/* ---------- 8. приймання ---------- */
-const AC=['На кожній сторінці кабінету видно плашку: ліміт, використано, доступно. При прострочені вона червона й показує прострочену суму.',
-'«Використано» дорівнює сумі неоплачених нескасованих замовлень із відстрочкою.',
-'Після оформлення замовлення «Доступно» зменшується на його суму без перезавантаження сторінки; після оплати або скасування збільшується.',
-'Замовлення у відстрочку на суму більшу за доступний ліміт неможливо оформити ні через інтерфейс, ні прямим запитом до API.',
-'У «Найближчі платежі» не більше 5 замовлень, прострочені йдуть першими, підписи строків правильні.',
-'Кнопка «Рахунок» відкриває рахунок саме цього замовлення; «Платежі» і «Усі неоплачені» ведуть до списку неоплачених.',
+/* ---- 5. адмінка ---- */
+const A={L:400000,days:14,st:'on',ovr:false,U:201668,O:101710,D:8};
+const LOG=[{t:'12.12.2026 10:14',w:'Ірина К., менеджер',m:'Ліміт 300 000 → 400 000 ₴',n:'Збільшено за заявкою клієнта'}];
+function admPrev(){
+ const c=calc(A.L,A.U,A.O,A.D,true,A.st,A.ovr);
+ const l=$('#alim');l.className='lim'+(A.O>0?' bad':c.warn?' warn':'');
+ l.innerHTML=bannerHTML(A.L,A.U,A.O,A.D,c,A.ovr);
+ $('#achips').innerHTML=`<span class="badge ${c.deferOK?'b-ok':'b-bad'}">${c.deferOK?'Відстрочка '+A.days+' дн. доступна':'Лише передоплата'}</span>`+(A.st!=='on'?`<span class="badge b-warn">${A.st==='pause'?'Призупинена вручну':'Вимкнена'}</span>`:'')+(A.ovr?'<span class="badge b-info">Ручний дозвіл</span>':'');
+}
+function admLog(){$('#alog').innerHTML=LOG.map(r=>`<div><b>${esc(r.m)}</b><small>${esc(r.t)} · ${esc(r.w)}${r.n?' · '+esc(r.n):''}</small></div>`).join('')}
+$('#aO').onchange=()=>{$('#aOw').style.display=$('#aO').checked?'':'none'};
+$('#aB').onclick=()=>{
+ const err=$('#aErr'),L=Math.max(0,+$('#aL').value||0),days=+$('#aD').value,st=$('#aS').value,ovr=$('#aO').checked,note=$('#aN').value.trim();
+ err.style.display='none';
+ if(ovr&&(!note||!$('#aOd').value)){err.textContent='Для ручного дозволу вкажіть дату закінчення і причину.';err.style.display='block';return}
+ if(L!==A.L&&!note){err.textContent='Вкажіть причину зміни ліміту.';err.style.display='block';return}
+ const ch=[];
+ if(L!==A.L)ch.push(`Ліміт ${A.L.toLocaleString('uk-UA')} → ${L.toLocaleString('uk-UA')} ₴`+(L<A.U?' (менше за використане)':''));
+ if(days!==A.days)ch.push(`Відстрочка ${A.days} → ${days} дн.`);
+ if(st!==A.st)ch.push('Статус: '+$('#aS').selectedOptions[0].text);
+ if(ovr!==A.ovr)ch.push(ovr?'Ручний дозвіл до '+$('#aOd').value:'Ручний дозвіл знято');
+ if(!ch.length){err.textContent='Змін немає.';err.style.display='block';return}
+ const d=new Date();
+ LOG.unshift({t:d.toLocaleDateString('uk-UA')+' '+d.toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit'}),w:'Ви, менеджер B2B',m:ch.join('; '),n:note});
+ Object.assign(A,{L,days,st,ovr});admPrev();admLog();
+};
+/* ---- 6. заявка ---- */
+$('#rR').oninput=()=>{$('#oR').textContent=money(+$('#rR').value)};
+let REQ=null;
+function drawReq(){
+ $('#rqS').textContent=REQ?(REQ.s==='ok'?'Схвалено':REQ.s==='no'?'Відхилено':'На розгляді'):'Нова заявка';
+ $('#rqS').className='badge '+(REQ?(REQ.s==='ok'?'b-ok':REQ.s==='no'?'b-bad':'b-warn'):'b-mut');
+ $('#rB').disabled=!!REQ&&REQ.s==='wait';
+ $('#rM').textContent=REQ?(REQ.s==='wait'?'Заявку надіслано менеджеру. Нову можна подати після рішення.':REQ.s==='ok'?`Ліміт збільшено до ${money(REQ.sum)}.`:'Заявку відхилено: '+REQ.c):'';
+ $('#mqB').className=REQ&&REQ.s==='wait'?'':'empty';
+ $('#mqB').innerHTML=REQ&&REQ.s==='wait'?`<div class="pay" style="grid-template-columns:1fr auto"><div><b>СТО «Автотех Київ»: ${money(400000)} → ${money(REQ.sum)}</b><span class="s">${esc(REQ.r)}</span></div><span class="am">${Math.round((REQ.sum/400000-1)*100)}%</span></div><div style="display:flex;gap:8px;margin-top:10px"><button class="btn btn-y btn-s" id="mqA">Схвалити</button><button class="btn btn-l btn-s" id="mqR">Відхилити</button></div>`:`<b>${REQ?'Заявку оброблено':'Нових заявок немає'}</b>${REQ?'Клієнт отримав лист і сповіщення':'Заявка з\'явиться тут після відправки'}`;
+ if(REQ&&REQ.s==='wait'){$('#mqA').onclick=()=>{REQ.s='ok';A.L=REQ.sum;$('#aL').value=A.L;LOG.unshift({t:'зараз',w:'Менеджер B2B',m:`Ліміт → ${A.L.toLocaleString('uk-UA')} ₴`,n:'За заявкою клієнта'});admPrev();admLog();drawReq()};$('#mqR').onclick=()=>{REQ.s='no';REQ.c='запит перевищує поточні обороти';drawReq()}}
+}
+$('#rB').onclick=()=>{REQ={s:'wait',sum:+$('#rR').value,r:$('#rRe').value+($('#rC2').value?'. '+$('#rC2').value:'')};drawReq()};
+
+/* ---- 9. рішення ---- */
+const D1=[
+['Типи оплати','Як на сайті: «Готівка при самовивозі», «Накладений платіж», «Онлайн оплата», «Оплата на рахунок ФОП».'],
+['Початок строку оплати','З дати, коли до замовлення додано ТТН. До цього строку немає.'],
+['Прострочення','Понад 3 дні: відстрочка недоступна, лише передоплата, поки борг не погашено. До 3 днів: лише попередження.'],
+['Загальний платіж','Не робимо. Платіж завжди прив\'язаний до замовлення.'],
+['Онлайн-оплата рахунку','Додаємо: кнопка «Сплатити» у платежах і на сторінці замовлення.'],
+['Запит на збільшення ліміту','Додаємо в кабінеті, розгляд у адмінці.'],
+['Ліміт','На контрагента. Синхронізації з CRM немає, ліміт ведеться в нашій адмінці.']];
+const D2=[
+['Ліміт лише для «Оплата на рахунок ФОП»?','Припущення: так, інші три типи ліміт не займають. Підтвердити.'],
+['Самовивіз у відстрочку','Без ТТН строк не стартує. З якої події рахувати: видача товару?'],
+['Часткова оплата','Бухгалтер вводить суму вручну. Чи потрібні виписки з банку для автоматичного звіряння?'],
+['Пороги погодження','До якої суми менеджер сам змінює ліміт, коли потрібен керівник?'],
+['Еквайринг','Який провайдер, комісія, чи ділиться комісія з клієнтом?'],
+['Дозвіл попри прострочення','Максимальний строк ручного дозволу (наприклад, 7 днів)?']];
+$('#dec1').innerHTML=D1.map(d=>`<div><h4>${d[0]} <span class="rec">Погоджено</span></h4><p>${d[1]}</p></div>`).join('');
+$('#dec2').innerHTML=D2.map(d=>`<div><h4>${d[0]}</h4><p>${d[1]}</p></div>`).join('');
+
+/* ---- 10. приймання ---- */
+const AC=['На кожній сторінці кабінету видно плашку: ліміт, використано, доступно. При прострочені вона червона й показує суму та кількість днів.',
+'«Використано» дорівнює сумі неоплачених нескасованих замовлень «Оплата на рахунок ФОП» із відстрочкою.',
+'Інші типи оплати (готівка, накладений платіж, онлайн) не займають ліміт.',
+'Після оформлення замовлення «Доступно» зменшується на його суму; після оплати або скасування збільшується.',
+'Замовлення у відстрочку на суму більшу за доступний ліміт не оформлюється ні через інтерфейс, ні прямим запитом до API; система пропонує передоплату.',
+'Строк оплати рахується від дати додавання ТТН; без ТТН показується «Строк визначиться після додавання ТТН».',
+'Прострочення понад 3 дні блокує відстрочку (лише передоплата) до погашення боргу; до 3 днів показується попередження.',
+'У «Найближчі платежі» не більше 5 замовлень, прострочені першими, є кнопки «Рахунок» і «Сплатити».',
+'Онлайн-оплата з кабінету після успішної відповіді банку ставить «Сплачено» і звільняє ліміт.',
+'Бухгалтер реєструє оплату на рахунок ФОП в адмінці вручну; замовлення стає «Сплачено», ліміт звільняється.',
+'В адмінці менеджер змінює ліміт, відстрочку, статус і ручний дозвіл; кожна зміна потребує причини й потрапляє в журнал.',
+'Клієнт подає запит на збільшення ліміту; менеджер схвалює або відхиляє, клієнт отримує сповіщення, ліміт змінюється автоматично.',
 'Користувач без права «Фінанси» не бачить ліміт і платежі, API відмовляє.',
 'Нагадування приходять за 3 дні до строку, у день строку і після нього.'];
-$('#acc').innerHTML=AC.map((t,i)=>`<label><input type="checkbox" data-a><span>${t}</span></label>`).join('');
+$('#acc').innerHTML=AC.map(t=>`<label><input type="checkbox" data-a><span>${t}</span></label>`).join('');
 $('#acc').onchange=()=>{const n=$$('[data-a]:checked').length;$('#prog i').style.width=n/AC.length*100+'%'};
+$('#prog').style.display='block';
 
-sim();drawP();
+sim();drawP();admPrev();admLog();drawReq();
 })();
 </script>
 </body>
