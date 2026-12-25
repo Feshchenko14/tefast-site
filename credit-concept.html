@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Кредитний ліміт і найближчі платежі — ТЗ B2B-кабінету TEFAST</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--y:#FFDE01;--y-d:#EBCA00;--y-s:#FFF8C2;--ink:#29282D;--ink2:#3A393F;--si:#C0C0C0;--si-l:#E6E6E8;--soft:#F3F3F4;--mut:#6B6A72;--ok:#1B7F3B;--ok-bg:#E4F5EA;--bad:#B3261E;--bad-bg:#FCE8E6;--warn:#8A5A00;--warn-bg:#FFF1CC;--info:#1D4ED8;--info-bg:#E3ECFF;--hf:'Unbounded',system-ui,sans-serif;--bf:'Inter',system-ui,sans-serif;--ease:cubic-bezier(.22,1,.36,1)}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{font:15px/1.6 var(--bf);color:var(--ink);background:#EDEDEF;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}button,input,select{font:inherit;color:inherit}button{cursor:pointer}ul{list-style:none;padding:0}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px;border-radius:6px}
+h1,h2,h3,h4{font-family:var(--hf);font-weight:600;letter-spacing:-.02em;line-height:1.15}
+.board{max-width:1240px;margin:0 auto;padding:32px 24px 96px;display:grid;gap:56px}
+.intro{display:grid;gap:14px}
+.intro h1{font-size:clamp(26px,3.2vw,40px)}
+.intro p{max-width:780px;color:#46454c}
+.tag{display:inline-block;background:var(--y);font:600 12px var(--bf);letter-spacing:.08em;text-transform:uppercase;padding:5px 11px;border-radius:99px;width:max-content}
+.toc{display:flex;gap:8px;flex-wrap:wrap}
+.toc a{background:#fff;border:1.5px solid var(--si-l);border-radius:10px;padding:7px 13px;font-weight:600;font-size:13px;transition:border-color .16s,background .16s}
+.toc a:hover{border-color:var(--ink);background:var(--y-s)}
+.sec{display:grid;gap:18px;scroll-margin-top:16px}
+.sec>h2{font-size:22px;display:flex;gap:12px;align-items:center}
+.sec>h2 b{background:var(--ink);color:var(--y);border-radius:8px;padding:3px 9px;font-size:14px}
+.lead{color:#46454c;max-width:860px}
+.frame{background:#fff;border-radius:20px;padding:28px;box-shadow:0 1px 0 rgba(0,0,0,.04),0 20px 40px -32px rgba(0,0,0,.4);overflow:hidden}
+.cap{font:600 12px var(--bf);letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin-bottom:14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.note{background:var(--y-s);border-left:5px solid var(--y);border-radius:0 12px 12px 0;padding:12px 16px;font-size:14px;max-width:880px}
+.note b{font-weight:600}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.cols3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{background:#fff;border-radius:16px;padding:18px;display:grid;gap:8px;align-content:start}
+.card h4{font-size:14px}.card p,.card li{font-size:14px;color:#46454c}
+.card ul{display:grid;gap:5px;padding-left:18px;list-style:disc}
+.badge{display:inline-block;border-radius:99px;font:700 11px/1 var(--bf);letter-spacing:.05em;text-transform:uppercase;padding:5px 9px;white-space:nowrap}
+.b-ok{background:var(--ok-bg);color:var(--ok)}.b-bad{background:var(--bad-bg);color:var(--bad)}.b-warn{background:var(--warn-bg);color:var(--warn)}.b-info{background:var(--info-bg);color:var(--info)}.b-y{background:var(--y)}.b-mut{background:var(--soft);color:var(--mut)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:12px;font-weight:600;border:0;transition:transform .15s var(--ease),background .15s,border-color .15s}
+.btn:active{transform:scale(.97)}
+.btn-y{background:var(--y)}.btn-y:hover{background:var(--y-d)}
+.btn-d{background:var(--ink);color:#fff}
+.btn-l{background:#fff;border:1.5px solid var(--si)}.btn-l:hover{border-color:var(--ink)}
+.btn-s{min-height:34px;padding:0 12px;font-size:13px;border-radius:9px}
+.btn[disabled]{background:var(--si-l);color:var(--mut);cursor:not-allowed}
+.sw{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.sw button{border:1.5px solid var(--si-l);background:#fff;border-radius:10px;padding:8px 13px;font-weight:600;font-size:13px;transition:all .16s}
+.sw button:hover{border-color:var(--ink)}.sw button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+/* limit banner (як у кабінеті) */
+.lim{border-radius:14px;padding:11px 16px;display:flex;gap:6px 22px;flex-wrap:wrap;align-items:center;background:var(--soft);border:1.5px solid var(--si-l);font-size:13.5px}
+.lim.bad{background:var(--bad-bg);border-color:#F2B8B3}
+.lim.warn{background:var(--warn-bg);border-color:#EBCB7B}
+.lim b{font-weight:600}.lim .ok{color:var(--ok)}.lim .no{color:var(--bad)}.lim .wn{color:var(--warn)}
+.lim .bar{flex:1;min-width:150px;height:8px;background:rgba(0,0,0,.1);border-radius:9px;overflow:hidden}
+.lim .bar i{display:block;height:100%;background:var(--ink);border-radius:9px;transition:width .4s var(--ease)}
+.lim .bar i.w{background:#C98A00}
+.lim a{font-weight:600;text-decoration:underline;text-underline-offset:3px;margin-left:auto}
+.lim.none{display:none}
+.empty-frame{display:none;color:var(--mut);padding:14px;text-align:center;border:1.5px dashed var(--si);border-radius:12px}
+/* simulator */
+.sim{display:grid;grid-template-columns:320px 1fr;gap:28px;align-items:start}
+.ctl{display:grid;gap:16px}
+.ctl label{display:grid;gap:6px;font-weight:600;font-size:13px}
+.ctl output{font:600 18px var(--hf)}
+.ctl input[type=range]{accent-color:var(--ink);width:100%}
+.ctl .tg{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:600;font-size:13px;border:1.5px solid var(--si-l);border-radius:12px;padding:10px 12px}
+.swt{position:relative;width:40px;height:23px;flex:none}.swt input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer;z-index:2}.swt i{position:absolute;inset:0;border-radius:99px;background:var(--si);transition:background .15s}.swt i::after{content:"";position:absolute;left:3px;top:3px;width:17px;height:17px;border-radius:50%;background:#fff;transition:transform .15s}.swt input:checked+i{background:var(--ink)}.swt input:checked+i::after{transform:translateX(17px)}
+.calc{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+.calc div{background:var(--soft);border-radius:12px;padding:12px}
+.calc small{display:block;color:var(--mut);font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;font-weight:600}
+.calc b{font:600 17px var(--hf)}
+.formula{font:13px/1.6 ui-monospace,Menlo,monospace;background:var(--ink);color:#EDEDEF;border-radius:12px;padding:14px 16px;overflow:auto}
+.formula em{color:var(--y);font-style:normal}
+/* payments */
+.pays{display:grid;gap:0}
+.pay{display:grid;grid-template-columns:auto 1fr auto auto;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--si-l)}
+.pay:last-child{border:0}
+.pay .dt{width:52px;height:52px;border-radius:12px;background:var(--soft);display:grid;place-items:center;text-align:center;font:700 16px/1 var(--hf);padding-top:3px}
+.pay .dt small{display:block;font:600 10px var(--bf);color:var(--mut);letter-spacing:.06em;text-transform:uppercase;margin-top:2px}
+.pay.od .dt{background:var(--bad-bg);color:var(--bad)}.pay.td .dt{background:var(--warn-bg);color:var(--warn)}
+.pay b{display:block;font-weight:600}.pay .s{color:var(--mut);font-size:13px}.pay.od .s{color:var(--bad);font-weight:500}.pay .am{font-weight:700;white-space:nowrap}
+.pbox{border:1px solid var(--si-l);border-radius:16px;padding:16px}
+.pbox .ch{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.pbox .ch h4{font-size:15px}.pbox .ch a{font-weight:600;font-size:13px;text-decoration:underline;text-underline-offset:3px}
+.empty{text-align:center;color:var(--mut);padding:26px 10px}.empty b{display:block;color:var(--ink);margin-bottom:3px}
+.skel i{display:block;height:14px;border-radius:8px;background:linear-gradient(90deg,var(--soft),#fff,var(--soft));background-size:200% 100%;animation:sk 1.2s linear infinite}
+@keyframes sk{to{background-position:-200% 0}}
+/* cart */
+.cart{border:1px solid var(--si-l);border-radius:16px;padding:16px;display:grid;gap:10px;max-width:420px}
+.cart .row{display:flex;justify-content:space-between;gap:10px}.cart .g{border-top:2px solid var(--ink);padding-top:10px;font:600 18px var(--hf)}
+.chk{display:grid;gap:8px}
+.chk label{display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--si-l);border-radius:12px;padding:10px 12px;cursor:pointer;transition:all .15s}
+.chk label:has(input:checked){border-color:var(--ink);background:var(--y-s)}
+.chk input{accent-color:var(--ink);margin-top:3px}.chk small{display:block;color:var(--mut)}
+.alert{border-radius:12px;padding:10px 12px;font-size:13.5px}
+.alert.bad{background:var(--bad-bg);color:var(--bad)}.alert.warn{background:var(--warn-bg);color:var(--warn)}.alert.ok{background:var(--ok-bg);color:var(--ok)}
+/* lifecycle */
+.life{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;position:relative}
+.st{background:var(--soft);border-radius:14px;padding:14px;display:grid;gap:6px;align-content:start;position:relative}
+.st b{font-size:13.5px}.st p{font-size:12.5px;color:#46454c}
+.st .lm{font:600 12px var(--bf);padding:3px 8px;border-radius:7px;width:max-content}
+.lm.u{background:var(--bad-bg);color:var(--bad)}.lm.f{background:var(--ok-bg);color:var(--ok)}.lm.n{background:var(--soft);color:var(--mut);border:1px solid var(--si-l)}
+.st:not(:last-child)::after{content:"→";position:absolute;right:-9px;top:50%;font-weight:700;z-index:2;background:#fff;border-radius:50%;width:18px;height:18px;display:grid;place-items:center;font-size:11px;line-height:1;transform:translateY(-50%)}
+.tl{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-top:3px solid var(--si-l);position:relative;margin-top:30px}
+.tl div{padding:18px 12px 0;position:relative;font-size:13.5px}
+.tl div::before{content:"";position:absolute;top:-10px;left:12px;width:17px;height:17px;border-radius:50%;background:var(--y);border:3px solid #fff;box-shadow:0 0 0 2px var(--ink)}
+.tl div.r::before{background:var(--bad);box-shadow:0 0 0 2px var(--bad)}
+.tl b{display:block;font-weight:600}.tl small{color:var(--mut)}
+.mail{border:1px solid var(--si-l);border-radius:14px;padding:16px;display:grid;gap:8px;font-size:14px;max-width:480px;background:#fff}
+.mail .h{font-size:12px;color:var(--mut);border-bottom:1px solid var(--si-l);padding-bottom:8px}
+.mail table{width:100%;border-collapse:collapse;font-size:13px}.mail td{padding:6px 0;border-bottom:1px solid var(--si-l)}.mail td:last-child{text-align:right;font-weight:600}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th,.tbl td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--si-l);vertical-align:top}
+.tbl th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.tbl code,code{font:12.5px ui-monospace,Menlo,monospace;background:var(--soft);padding:1px 6px;border-radius:5px}
+.dec{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.dec>div{background:#fff;border-radius:16px;padding:18px;display:grid;gap:6px;align-content:start}
+.dec h4{font-size:14px}.dec p{font-size:14px;color:#46454c}
+.rec{display:inline-block;background:var(--ok-bg);color:var(--ok);font-weight:600;font-size:12px;padding:2px 8px;border-radius:6px;width:max-content}
+.acc{display:grid;gap:8px}
+.acc label{display:flex;gap:12px;align-items:flex-start;background:#fff;border-radius:12px;padding:12px 16px;cursor:pointer;border:1.5px solid transparent;transition:border-color .15s}
+.acc label:has(input:checked){border-color:var(--ok);background:var(--ok-bg)}
+.acc input{accent-color:var(--ok);width:18px;height:18px;margin-top:2px;flex:none}
+.prog{height:8px;background:var(--si-l);border-radius:9px;overflow:hidden;max-width:300px}.prog i{display:block;height:100%;background:var(--ok);width:0;transition:width .3s}
+@media(max-width:1000px){.sim,.cols,.cols3,.dec{grid-template-columns:1fr}.life{grid-template-columns:1fr}.st:not(:last-child)::after{display:none}.calc{grid-template-columns:repeat(2,1fr)}.tl{grid-template-columns:1fr 1fr;row-gap:24px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="board">
+
+<header class="intro">
+ <span class="tag">ТЗ для агентства · прототип</span>
+ <h1>Кредитний ліміт і найближчі платежі в B2B-кабінеті</h1>
+ <p>СТО працюють з відстрочкою платежу: кожному контрагенту призначено ліміт, а сума неоплачених замовлень цей ліміт займає. Нижче описано, що показуємо клієнтові, як рахуємо, що блокуємо і що має робити система. Усі суми й дати умовні, симулятор у розділі 1 працює прямо на сторінці.</p>
+ <nav class="toc" aria-label="Розділи">
+  <a href="#s1">1 · Плашка ліміту</a><a href="#s2">2 · Найближчі платежі</a><a href="#s3">3 · Кошик</a><a href="#s4">4 · Логіка</a><a href="#s5">5 · Сповіщення</a><a href="#s6">6 · Для розробників</a><a href="#s7">7 · Відкриті питання</a><a href="#s8">8 · Приймання</a>
+ </nav>
+</header>
+
+<!-- 1 -->
+<section class="sec" id="s1"><h2><b>1</b>Плашка кредитного ліміту</h2>
+ <p class="lead">Показується на кожній сторінці кабінету під шапкою. Покрутіть повзунки: плашка і розрахунок змінюються так, як мають працювати в системі.</p>
+ <div class="frame"><div class="sim">
+  <div class="ctl">
+   <label>Кредитний ліміт <output id="oL"></output><input type="range" id="rL" min="100000" max="1000000" step="50000" value="400000"></label>
+   <label>Неоплачені замовлення (використано) <output id="oU"></output><input type="range" id="rU" min="0" max="1000000" step="5000" value="201668"></label>
+   <label>З них прострочено <output id="oO"></output><input type="range" id="rO" min="0" max="500000" step="5000" value="101710"></label>
+   <div class="tg"><span>Ліміт призначено</span><span class="swt"><input type="checkbox" id="tS" checked><i></i></span></div>
+  </div>
+  <div>
+   <div class="cap">Так виглядає плашка</div>
+   <div class="lim" id="lim"></div>
+   <div class="empty-frame" id="ef">Плашки немає: контрагент без відстрочки. У кошику доступна лише передоплата.</div>
+   <div class="calc" id="calc"></div>
+   <div class="formula" style="margin-top:14px">
+    <em>Використано</em> = Σ сум замовлень (відстрочка, не скасовані, не сплачені)<br>
+    <em>Доступно</em> = max(0, Ліміт − Використано)<br>
+    <em>Прострочено</em> = Σ несплачених замовлень зі строком оплати &lt; сьогодні<br>
+    <em>% використання</em> = Використано / Ліміт × 100
+   </div>
+  </div>
+ </div></div>
+ <div class="cols3">
+  <div class="card"><h4>Норма</h4><p>Сірий фон, «Доступно» зелене. Прострочена сума не показується, поки вона дорівнює нулю.</p></div>
+  <div class="card"><h4>≥ 90% використано</h4><p>Жовте попередження: смуга прогресу й «Доступно» підсвічуються. Клієнт бачить, що ліміт майже вичерпано.</p></div>
+  <div class="card"><h4>Є прострочення</h4><p>Червоний фон, сума «Прострочена заборгованість» червоним. Посилання «Платежі» веде до неоплачених замовлень.</p></div>
+ </div>
+ <div class="note"><b>Оновлення без перезавантаження.</b> Дані плашки перераховуються при завантаженні сторінки, після оформлення замовлення, оплати або зміни контрагента. Показує їх лише користувач із правом «Фінанси».</div>
+</section>
+
+<!-- 2 -->
+<section class="sec" id="s2"><h2><b>2</b>Блок «Найближчі платежі» на головній</h2>
+ <p class="lead">До п'яти неоплачених замовлень. Спочатку прострочені, потім за наближенням строку. Кнопка «Рахунок» відкриває рахунок на оплату саме цього замовлення.</p>
+ <div class="frame">
+  <div class="sw" id="psw" role="tablist" aria-label="Стани блоку"></div>
+  <div class="cols"><div class="pbox" id="pbox"></div>
+   <div style="display:grid;gap:12px;align-content:start">
+    <div class="card"><h4>Підписи під номером замовлення</h4><ul><li><span class="badge b-bad">Прострочено на N дн.</span> строк оплати минув</li><li><span class="badge b-warn">Сьогодні останній день</span></li><li><span class="badge b-ok">Залишилось N дн.</span> все в строк</li><li><span class="badge b-mut">Строк визначиться після відвантаження</span></li></ul><p>Після підпису: «від ДД.ММ.РРРР», дата створення замовлення.</p></div>
+    <div class="card"><h4>Куди ведуть елементи</h4><ul><li>Номер замовлення: сторінка замовлення</li><li>«Рахунок»: PDF рахунку цього замовлення</li><li>«Усі неоплачені»: «Мої замовлення» з фільтром «Не сплачені»</li></ul></div>
+   </div></div>
+ </div>
+ <div class="frame"><div class="cap">Статус оплати в інших місцях</div>
+  <div class="cols"><div><p class="lead" style="margin-bottom:10px">У списку «Мої замовлення»:</p><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><b>31 340 ₴</b><b style="color:var(--bad)">Не сплачено</b><b>45 380 ₴</b><b style="color:var(--bad)">Прострочено 3 дн.</b><b>39 431 ₴</b><b style="color:var(--ok)">Сплачено</b></div></div>
+  <div><p class="lead" style="margin-bottom:10px">На сторінці замовлення, блок «Інформація по замовленню»:</p><div style="font-size:14px"><b>Статус оплати:</b> <b style="color:var(--bad)">Не сплачено</b><br><small style="color:var(--mut)">Відстрочка до 28.12.2026</small></div></div></div>
+ </div>
+</section>
+
+<!-- 3 -->
+<section class="sec" id="s3"><h2><b>3</b>Кошик: перевірка ліміту</h2>
+ <p class="lead">Якщо замовлення у відстрочку більше за доступний ліміт, кнопка «Оформити» неактивна. Доступний ліміт береться з симулятора вище. Змініть суму замовлення й спосіб оплати.</p>
+ <div class="frame"><div class="cols">
+  <div class="cart" id="cart"></div>
+  <div class="ctl" style="align-content:start"><label>Сума замовлення <output id="oC"></output><input type="range" id="rC" min="5000" max="300000" step="1000" value="120000"></label>
+   <div class="card"><h4>Правила</h4><ul><li>Сума з доставкою &gt; доступного ліміту: «Перевищено доступний ліміт на N ₴. Оберіть передоплату або зменшіть замовлення».</li><li>Є прострочення: попередження, оформлення не блокується (див. відкрите питання 1).</li><li>Під варіантом «Відстрочка» завжди показується «Доступно в ліміті».</li><li>Сервер повторно перевіряє ліміт у момент створення замовлення.</li></ul></div></div>
+ </div></div>
+</section>
+
+<!-- 4 -->
+<section class="sec" id="s4"><h2><b>4</b>Коли ліміт займається і звільняється</h2>
+ <div class="frame"><div class="life">
+  <div class="st"><b>Оформлено</b><span class="lm u">ліміт зайнято</span><p>Замовлення у відстрочку займає всю свою суму одразу, статус «Новий».</p></div>
+  <div class="st"><b>Відвантажено</b><span class="lm u">ліміт зайнято</span><p>З дати відвантаження починає йти строк оплати: відстрочка клієнта у днях.</p></div>
+  <div class="st"><b>Часткова оплата</b><span class="lm f">зменшує на суму оплати</span><p>Залишок займає ліміт, строк оплати залишку не змінюється.</p></div>
+  <div class="st"><b>Сплачено</b><span class="lm f">ліміт звільнено</span><p>Статус «Сплачено», замовлення зникає з «Найближчі платежі».</p></div>
+  <div class="st"><b>Скасовано / повернення</b><span class="lm f">звільняється</span><p>Скасоване звільняє всю суму, повернення звільняє суму повернутого товару.</p></div>
+ </div>
+ <div class="note" style="margin-top:16px"><b>Передоплата</b> ліміт не займає. Замовлення в долг без призначеного ліміту оформити неможливо.</div></div>
+</section>
+
+<!-- 5 -->
+<section class="sec" id="s5"><h2><b>5</b>Сповіщення про оплату</h2>
+ <div class="frame"><div class="cols"><div>
+  <div class="cap">Графік нагадувань (за замовчуванням)</div>
+  <div class="tl"><div><b>−3 дні</b><small>до строку оплати</small></div><div><b>День строку</b><small>останній день</small></div><div class="r"><b>+1 день</b><small>прострочення</small></div><div class="r"><b>Кожні 3 дні</b><small>поки є борг</small></div></div>
+  <p class="lead" style="margin-top:22px">Канали: email і сповіщення в кабінеті. Клієнт вмикає й вимикає їх у профілі («Нагадування про платіж»).</p></div>
+  <div><div class="cap">Лист-нагадування</div><div class="mail"><div class="h">Тема: Нагадування про оплату: 2 замовлення · TEFAST</div><p>Доброго дня! Нагадуємо про замовлення, строк оплати яких наближається:</p>
+   <table><tr><td>TF-1041 · до 21.12.2026</td><td>45 380 ₴</td></tr><tr><td>TF-1046 · до 26.12.2026</td><td>23 238 ₴</td></tr></table><p>Рахунки доступні в кабінеті. <b style="text-decoration:underline">Відкрити платежі</b></p></div></div>
+ </div></div>
+</section>
+
+<!-- 6 -->
+<section class="sec" id="s6"><h2><b>6</b>Для технічного спеціаліста</h2>
+ <div class="frame"><div class="cap">Дані по контрагенту і замовленню</div><table class="tbl">
+  <tr><th>Поле</th><th>Опис</th></tr>
+  <tr><td><code>counterparty_id</code></td><td>Контрагент. Ліміт і борг рахуються на контрагента, не на користувача.</td></tr>
+  <tr><td><code>credit_limit</code>, <code>defer_days</code></td><td>Кредитний ліміт у гривнях і строк відстрочки у днях. Джерело: облікова система.</td></tr>
+  <tr><td><code>order.payment_method</code></td><td><code>defer</code> або <code>prepay</code></td></tr>
+  <tr><td><code>order.payment_status</code></td><td><code>unpaid</code>, <code>partial</code>, <code>paid</code>; плюс <code>paid_amount</code></td></tr>
+  <tr><td><code>order.shipped_at</code>, <code>due_date</code></td><td><code>due_date = shipped_at + defer_days</code>. До відвантаження строку немає.</td></tr>
+ </table></div>
+ <div class="frame"><div class="cap">Запити</div><table class="tbl">
+  <tr><th>Запит</th><th>Відповідь</th></tr>
+  <tr><td><code>GET /b2b/counterparties/{id}/credit</code></td><td><code>{limit, used, available, overdue, defer_days, updated_at}</code></td></tr>
+  <tr><td><code>GET /b2b/counterparties/{id}/payments/upcoming?limit=5</code></td><td>Список: <code>order_id, created_at, due_date, amount_due, days_left</code>. Від'ємний <code>days_left</code> означає прострочення.</td></tr>
+  <tr><td><code>GET /b2b/orders/{id}/invoice</code></td><td>PDF рахунку на оплату</td></tr>
+  <tr><td>Створення замовлення</td><td>Повторна перевірка ліміту на сервері; помилка <code>credit_limit_exceeded</code> із сумою перевищення.</td></tr>
+ </table></div>
+ <div class="cols3">
+  <div class="card"><h4>Синхронізація</h4><ul><li>Оплати, повернення й зміни ліміту приходять з облікової системи (RoApp/1С).</li><li>Затримка до 15 хвилин, краще подією.</li><li>Якщо система недоступна: «Дані оновлено ДД.ММ о ЧЧ:ММ».</li></ul></div>
+  <div class="card"><h4>Права й безпека</h4><ul><li>Лімит і платежі бачать лише користувачі з правом «Фінанси».</li><li>Кожен запит перевіряє, що контрагент належить поточному користувачу.</li></ul></div>
+  <div class="card"><h4>Журнал</h4><ul><li>Історія змін ліміту: хто, коли, старе й нове значення.</li><li>Історія оплат по замовленню.</li><li>Використаний ліміт не зберігається окремо, а рахується із замовлень.</li></ul></div>
+ </div>
+</section>
+
+<!-- 7 -->
+<section class="sec" id="s7"><h2><b>7</b>Відкриті питання: пропозиція за замовчуванням</h2>
+ <div class="dec">
+  <div><h4>1. Блокувати відстрочку при прострочені?</h4><span class="rec">Пропозиція</span><p>Прострочення понад 3 дні: відстрочка недоступна, лишається передоплата, поки борг не погашено. Менше 3 днів: лише попередження.</p></div>
+  <div><h4>2. Від якої дати рахувати строк оплати?</h4><span class="rec">Пропозиція</span><p>Від дати відвантаження. У прототипі для простоти від дати створення.</p></div>
+  <div><h4>3. Один ліміт на контрагента чи на клієнта?</h4><span class="rec">Пропозиція</span><p>На контрагента, як в обліковій системі. Перемикач контрагента вгорі кабінету змінює плашку.</p></div>
+  <div><h4>4. Загальний платіж без прив'язки до замовлення</h4><span class="rec">Пропозиція</span><p>Закривати найстаріші замовлення першими, ручне коригування у менеджера.</p></div>
+  <div><h4>5. Онлайн-оплата рахунку з кабінету?</h4><span class="rec">Пропозиція</span><p>На першому етапі лише рахунок для банку. Еквайринг додає статуси оплати, тому окремий етап.</p></div>
+  <div><h4>6. Запит на збільшення ліміту</h4><span class="rec">Пропозиція</span><p>Кнопка «Збільшити ліміт» у плашці надсилає заявку менеджеру, рішення за ним.</p></div>
+ </div>
+</section>
+
+<!-- 8 -->
+<section class="sec" id="s8"><h2><b>8</b>Критерії приймання</h2>
+ <div class="prog" id="prog" aria-hidden="true"><i></i></div>
+ <div class="acc" id="acc"></div>
+</section>
+</div>
+
+<script>
+(()=>{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const money=n=>Math.round(n).toLocaleString('uk-UA').replace(/\u00a0/g,' ')+' ₴';
+
+/* ---------- 1. симулятор ---------- */
+const S={L:400000,U:201668,O:101710,on:true};
+function sim(){
+ S.L=+$('#rL').value;S.U=+$('#rU').value;S.O=Math.min(+$('#rO').value,S.U);S.on=$('#tS').checked;
+ $('#rO').max=Math.max(0,S.U);if(+$('#rO').value>S.U)$('#rO').value=S.U;
+ $('#oL').textContent=money(S.L);$('#oU').textContent=money(S.U);$('#oO').textContent=money(S.O);
+ const av=Math.max(0,S.L-S.U),pct=Math.min(100,S.U/S.L*100),w=pct>=90;
+ const l=$('#lim');l.className='lim'+(S.O>0?' bad':w?' warn':'');
+ $('#ef').style.display=S.on?'none':'block';l.style.display=S.on?'':'none';
+ l.innerHTML=`<span>Узгоджена сума ліміту: <b class="ok">${money(S.L)}</b></span><span>Використано: <b>${money(S.U)}</b></span><span>Доступно: <b class="${w?'wn':'ok'}">${money(av)}</b></span>${S.O>0?`<span>Прострочена заборгованість: <b class="no">${money(S.O)}</b></span>`:''}<div class="bar" title="${Math.round(pct)}% ліміту"><i class="${w?'w':''}" style="width:${pct}%"></i></div><a href="#s2">Платежі</a>`;
+ $('#calc').innerHTML=`<div><small>Використано</small><b>${money(S.U)}</b></div><div><small>Доступно</small><b>${money(av)}</b></div><div><small>Прострочено</small><b>${money(S.O)}</b></div><div><small>% використання</small><b>${Math.round(pct)}%</b></div>`;
+ cart();
+}
+['rL','rU','rO','tS'].forEach(i=>$('#'+i).addEventListener('input',sim));
+
+/* ---------- 3. кошик ---------- */
+function cart(){
+ const sum=+$('#rC').value;$('#oC').textContent=money(sum);
+ const pay=($('input[name=py]:checked')||{}).value||'defer',fee=sum>=15000?0:250,total=sum+fee,av=S.on?Math.max(0,S.L-S.U):0;
+ const over=pay==='defer'&&(!S.on||total>av);
+ $('#cart').innerHTML=`<h4 style="font-size:15px">Ваше замовлення</h4><div class="row"><span>Товари</span><b>${money(sum)}</b></div><div class="row"><span>Доставка</span><b>${fee?money(fee):'Безкоштовно'}</b></div><div class="row g"><span>Разом</span><span>${money(total)}</span></div>
+ <div class="chk"><label><input type="radio" name="py" value="defer" ${pay==='defer'?'checked':''}><span><b>Відстрочка 14 днів</b><small>Доступно в ліміті: ${S.on?money(av):'ліміт не призначено'}</small></span></label><label><input type="radio" name="py" value="pre" ${pay==='pre'?'checked':''}><span><b>Передоплата за рахунком</b><small>Ліміт не використовується</small></span></label></div>
+ ${over?`<div class="alert bad">${S.on?`Перевищено доступний ліміт на ${money(total-av)}. Оберіть передоплату або зменшіть замовлення.`:'Для цього контрагента відстрочка недоступна. Оберіть передоплату.'}</div>`:''}
+ ${S.on&&S.O>0&&pay==='defer'?`<div class="alert warn">Є прострочений платіж ${money(S.O)}. Менеджер може попросити погасити його перед відправкою.</div>`:''}
+ <button class="btn btn-y" ${over?'disabled':''} style="min-height:48px">Оформити замовлення</button>`;
+ $$('input[name=py]',$('#cart')).forEach(i=>i.onchange=cart);
+}
+$('#rC').addEventListener('input',cart);
+
+/* ---------- 2. платежі ---------- */
+const pay=(d,n,txt,amt,cls)=>`<div class="pay ${cls||''}"><div class="dt">${d[0]}<small>${d[1]}</small></div><div><b>${n}</b><span class="s">${txt}</span></div><span class="am">${amt}</span><button class="btn btn-l btn-s">Рахунок</button></div>`;
+const PST=[
+ ['Різні строки',()=>pay([7,'груд.'],'TF-1033','Прострочено на 8 дн. · від 23.11.2026','48 990 ₴','od')+pay([14,'груд.'],'TF-1037','Прострочено на 1 дн. · від 30.11.2026','52 720 ₴','od')+pay([21,'груд.'],'TF-1041','Залишилось 6 дн. · від 07.12.2026','45 380 ₴')+pay([26,'груд.'],'TF-1046','Залишилось 11 дн. · від 12.12.2026','23 238 ₴')+pay([28,'груд.'],'TF-1048','Залишилось 13 дн. · від 14.12.2026','31 340 ₴')],
+ ['Останній день',()=>pay([15,'груд.'],'TF-1041','Сьогодні останній день · від 01.12.2026','45 380 ₴','td')+pay([26,'груд.'],'TF-1046','Залишилось 11 дн. · від 12.12.2026','23 238 ₴')],
+ ['Тільки в строк',()=>pay([21,'груд.'],'TF-1041','Залишилось 6 дн. · від 07.12.2026','45 380 ₴')+pay([28,'груд.'],'TF-1048','Залишилось 13 дн. · від 14.12.2026','31 340 ₴')],
+ ['До відвантаження',()=>pay(['—',''],'TF-1052','Термін оплати визначиться після відвантаження · від 15.12.2026','12 600 ₴')],
+ ['Часткова оплата',()=>pay([21,'груд.'],'TF-1041','Залишилось 6 дн. · оплачено 20 000 ₴ з 45 380 ₴','25 380 ₴')],
+ ['Боргів немає',()=>'<div class="empty"><b>Боргів немає</b>Усі замовлення оплачено</div>'],
+ ['Завантаження',()=>'<div class="skel" style="display:grid;gap:14px;padding:10px 0"><i style="width:60%"></i><i style="width:85%"></i><i style="width:40%"></i><i style="width:75%"></i></div>']
+];
+let pc=0;
+function drawP(){
+ $('#psw').innerHTML=PST.map((s,i)=>`<button type="button" role="tab" aria-selected="${i===pc}" class="${i===pc?'on':''}" data-i="${i}">${s[0]}</button>`).join('');
+ $('#pbox').innerHTML=`<div class="ch"><h4>Найближчі платежі</h4><a href="#">Усі неоплачені</a></div><div class="pays">${PST[pc][1]()}</div>`;
+}
+$('#psw').onclick=e=>{const b=e.target.closest('[data-i]');if(b){pc=+b.dataset.i;drawP()}};
+
+/* ---------- 8. приймання ---------- */
+const AC=['На кожній сторінці кабінету видно плашку: ліміт, використано, доступно. При прострочені вона червона й показує прострочену суму.',
+'«Використано» дорівнює сумі неоплачених нескасованих замовлень із відстрочкою.',
+'Після оформлення замовлення «Доступно» зменшується на його суму без перезавантаження сторінки; після оплати або скасування збільшується.',
+'Замовлення у відстрочку на суму більшу за доступний ліміт неможливо оформити ні через інтерфейс, ні прямим запитом до API.',
+'У «Найближчі платежі» не більше 5 замовлень, прострочені йдуть першими, підписи строків правильні.',
+'Кнопка «Рахунок» відкриває рахунок саме цього замовлення; «Платежі» і «Усі неоплачені» ведуть до списку неоплачених.',
+'Користувач без права «Фінанси» не бачить ліміт і платежі, API відмовляє.',
+'Нагадування приходять за 3 дні до строку, у день строку і після нього.'];
+$('#acc').innerHTML=AC.map((t,i)=>`<label><input type="checkbox" data-a><span>${t}</span></label>`).join('');
+$('#acc').onchange=()=>{const n=$$('[data-a]:checked').length;$('#prog i').style.width=n/AC.length*100+'%'};
+
+sim();drawP();
+})();
+</script>
+</body>
+</html>
